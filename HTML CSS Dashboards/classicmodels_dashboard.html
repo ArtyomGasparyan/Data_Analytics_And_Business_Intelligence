@@ -1,0 +1,2511 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClassicModels Executive BI — Interactive Analytics Dashboard</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js 4 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* =========================================================
+       DESIGN SYSTEM & THEME TOKENS (DARK DEFAULT + CRISP LIGHT)
+       ========================================================= */
+    :root {
+      --bg-canvas: #070B14;
+      --bg-surface: #0F172A;
+      --bg-surface-2: #162033;
+      --bg-elevated: rgba(15, 23, 42, 0.84);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --chart-grid: rgba(148, 163, 184, 0.10);
+      --chart-tick: #94A3B8;
+      --tooltip-bg: rgba(15, 23, 42, 0.96);
+      --tooltip-border: rgba(99, 102, 241, 0.35);
+      --map-land: #1E293B;
+      --map-stroke: #334155;
+      --map-ocean: #0B1120;
+      --pill-bg: rgba(30, 41, 59, 0.75);
+      --pill-hover: rgba(51, 65, 85, 0.9);
+      --card-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.55);
+
+      /* Accent Palette */
+      --indigo: #6366F1;
+      --emerald: #10B981;
+      --cyan: #06B6D4;
+      --amber: #F59E0B;
+      --rose: #F43F5E;
+    }
+
+    [data-theme="light"] {
+      --bg-canvas: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-surface-2: #F1F5F9;
+      --bg-elevated: rgba(255, 255, 255, 0.92);
+      --border-subtle: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --chart-grid: rgba(15, 23, 42, 0.07);
+      --chart-tick: #475569;
+      --tooltip-bg: rgba(15, 23, 42, 0.94);
+      --tooltip-border: rgba(99, 102, 241, 0.3);
+      --map-land: #E2E8F0;
+      --map-stroke: #CBD5E1;
+      --map-ocean: #F1F5F9;
+      --pill-bg: #F1F5F9;
+      --pill-hover: #E2E8F0;
+      --card-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Ambient Executive Radial Glows (Dark Mode) */
+    [data-theme="dark"] body::before {
+      content: "";
+      position: fixed;
+      top: -180px;
+      left: -120px;
+      width: 620px;
+      height: 620px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.14) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    [data-theme="dark"] body::after {
+      content: "";
+      position: fixed;
+      bottom: -200px;
+      right: -120px;
+      width: 640px;
+      height: 640px;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.10) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Glass Executive Card */
+    .exec-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .exec-card-hover:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.45);
+    }
+
+    /* Pills & Controls */
+    .filter-pill {
+      background: var(--pill-bg);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.18s ease;
+    }
+    .filter-pill:hover {
+      background: var(--pill-hover);
+      color: var(--text-primary);
+    }
+    .filter-pill.active {
+      background: rgba(99, 102, 241, 0.18);
+      color: #818CF8;
+      border-color: rgba(99, 102, 241, 0.5);
+      font-weight: 600;
+    }
+    [data-theme="light"] .filter-pill.active {
+      background: #EEF2FF;
+      color: #4F46E5;
+      border-color: #818CF8;
+    }
+
+    .nav-tab {
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .nav-tab:hover {
+      color: var(--text-primary);
+      background: var(--pill-bg);
+    }
+    .nav-tab.active {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(6, 182, 212, 0.16));
+      color: var(--text-primary);
+      border-color: rgba(99, 102, 241, 0.45);
+      box-shadow: 0 4px 14px -4px rgba(99, 102, 241, 0.35);
+    }
+
+    /* Toggle Switch */
+    .switch-track {
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border-strong);
+      position: relative;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .switch-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #94A3B8;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: all 0.2s ease;
+    }
+    .switch-track.checked {
+      background: rgba(245, 158, 11, 0.25);
+      border-color: #F59E0B;
+    }
+    .switch-track.checked .switch-thumb {
+      transform: translateX(18px);
+      background: #F59E0B;
+    }
+
+    /* Floating Glass Tooltip for Custom SVGs & Heatmap */
+    #floatingTooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      background: var(--tooltip-bg);
+      color: #F8FAFC;
+      border: 1px solid var(--tooltip-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
+      box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      max-width: 280px;
+    }
+    #floatingTooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Pulsing Map Bubbles */
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.6; }
+      70% { transform: scale(1.65); opacity: 0; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    .map-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 2.6s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    /* Heatmap Cell */
+    .heat-cell {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .heat-cell:hover {
+      transform: scale(1.04);
+      z-index: 10;
+      box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.5);
+    }
+    .heat-cell.selected {
+      outline: 2px solid #06B6D4;
+      outline-offset: 1px;
+    }
+
+    /* Treemap Tile */
+    .treemap-tile {
+      transition: filter 0.18s ease, transform 0.18s ease;
+      overflow: hidden;
+    }
+    .treemap-tile:hover {
+      filter: brightness(1.16);
+      z-index: 5;
+    }
+
+    /* Styled Native Selects */
+    select.exec-select {
+      background-color: var(--pill-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 6px 28px 6px 12px;
+      font-size: 12.5px;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+    }
+    select.exec-select:focus {
+      border-color: var(--indigo);
+    }
+    select.exec-select option {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    /* Toast Notification */
+    #toastBox {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      transition: all 0.25s ease;
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #toastBox.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-500/30">
+  <!-- Floating Tooltip -->
+  <div id="floatingTooltip"></div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="exec-card px-4 py-3 flex items-center gap-3 border-indigo-500/40">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMessage" class="text-xs font-medium"></span>
+  </div>
+
+  <!-- Hidden CSV Upload Input -->
+  <input type="file" id="csvFileInput" accept=".csv,text/csv" class="hidden" />
+
+  <!-- Main App Wrapper -->
+  <div class="relative z-10 max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+    <!-- =========================================================
+         TOP HEADER BAR
+         ========================================================= -->
+    <header class="exec-card px-5 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/25 flex-shrink-0">
+          <i data-lucide="bar-chart-3" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">ClassicModels Executive BI</h1>
+            <span id="datasetBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400 border border-indigo-500/30 font-mono-num">
+              326 Orders · Jan 2003 – May 2005
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 mt-1">
+            <span class="text-xs" style="color: var(--text-secondary);">Global Order Profitability, Market Intelligence &amp; Risk Command</span>
+            <button id="hygienePill" type="button"
+              class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500/20 transition cursor-help">
+              <i data-lucide="sparkles" class="w-3 h-3"></i>
+              <span id="hygieneText">Auto-Cleaned: 5 "Norway  " whitespace records merged → 21 markets</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button id="btnUploadCsv" type="button"
+          class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 cursor-pointer">
+          <i data-lucide="upload" class="w-3.5 h-3.5 text-indigo-400"></i>
+          <span>Upload CSV</span>
+        </button>
+        <button id="btnExportCsv" type="button"
+          class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 cursor-pointer">
+          <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span>Export Filtered CSV</span>
+        </button>
+        <button id="btnThemeToggle" type="button" title="Toggle Dark / Light Mode"
+          class="filter-pill px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 cursor-pointer">
+          <i id="themeIcon" data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="themeLabel">Light</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         GLOBAL CROSS-FILTER RIBBON
+         ========================================================= -->
+    <section class="exec-card px-5 py-3.5 space-y-3">
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <!-- Year Pills -->
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Year</span>
+          <div id="yearPills" class="flex items-center gap-1">
+            <button data-year="All" class="filter-pill active px-2.5 py-1 rounded-lg text-xs cursor-pointer">All</button>
+            <button data-year="2003" class="filter-pill px-2.5 py-1 rounded-lg text-xs cursor-pointer">2003</button>
+            <button data-year="2004" class="filter-pill px-2.5 py-1 rounded-lg text-xs cursor-pointer">2004</button>
+            <button data-year="2005" class="filter-pill px-2.5 py-1 rounded-lg text-xs cursor-pointer" title="2005 YTD through May 31">2005 <span class="text-[10px] opacity-70">YTD</span></button>
+          </div>
+        </div>
+
+        <!-- Status Multi-Pills -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-semibold uppercase tracking-wider mr-1" style="color: var(--text-muted);">Status</span>
+          <div id="statusPills" class="flex flex-wrap items-center gap-1"></div>
+        </div>
+
+        <!-- Country & Sales Rep Selects -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Market</span>
+            <select id="countrySelect" class="exec-select">
+              <option value="All">All 21 Countries</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Rep</span>
+            <select id="repSelect" class="exec-select">
+              <option value="All">All 15 Sales Reps</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Whale Stress-Test Toggle -->
+        <div class="flex items-center gap-2.5 ml-auto pl-2 border-l" style="border-color: var(--border-subtle);">
+          <div id="whaleSwitch" role="switch" aria-checked="false" tabindex="0" class="switch-track">
+            <div class="switch-thumb"></div>
+          </div>
+          <label for="whaleSwitch" id="whaleLabel" class="text-xs font-medium cursor-pointer select-none" title="Simulate revenue & concentration without Customer #141 & #124 (14.7% of total sales)">
+            Exclude Top 2 Whales <span class="font-mono-num text-[11px] text-amber-400">(#141 &amp; #124)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Active Filter Chips Row -->
+      <div id="activeFiltersRow" class="hidden pt-2 border-t flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border-subtle);">
+        <div id="activeChips" class="flex flex-wrap items-center gap-1.5"></div>
+        <button id="btnResetFilters" type="button"
+          class="text-xs font-semibold text-rose-400 hover:text-rose-300 inline-flex items-center gap-1 cursor-pointer">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>Reset All Filters</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         NAVIGATION TABS (4 WORKSPACES)
+         ========================================================= -->
+    <nav class="flex flex-wrap items-center gap-2">
+      <button data-tab="overview" class="nav-tab active px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 cursor-pointer">
+        <i data-lucide="layout-dashboard" class="w-4 h-4 text-indigo-400"></i>
+        <span>Executive Overview</span>
+      </button>
+      <button data-tab="markets" class="nav-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 cursor-pointer">
+        <i data-lucide="globe-2" class="w-4 h-4 text-cyan-400"></i>
+        <span>Global Markets &amp; Geography</span>
+      </button>
+      <button data-tab="team" class="nav-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 cursor-pointer">
+        <i data-lucide="users" class="w-4 h-4 text-emerald-400"></i>
+        <span>Sales Team &amp; Concentration</span>
+      </button>
+      <button data-tab="ledger" class="nav-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 cursor-pointer">
+        <i data-lucide="shield-alert" class="w-4 h-4 text-rose-400"></i>
+        <span>Risk Queue &amp; Order Ledger</span>
+        <span id="riskTabBadge" class="ml-1 px-1.5 py-0.5 text-[10px] font-mono-num rounded-full bg-rose-500/20 text-rose-400">0</span>
+      </button>
+    </nav>
+
+    <!-- Empty State Banner (Shown if filters yield 0 rows) -->
+    <div id="emptyStateBanner" class="hidden exec-card p-10 text-center space-y-3">
+      <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center mx-auto">
+        <i data-lucide="filter-x" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-base font-bold">No Orders Match Current Filters</h3>
+      <p class="text-xs max-w-md mx-auto" style="color: var(--text-secondary);">
+        Your selected combination of Year, Status, Market, Sales Rep, or Month returned 0 records. Reset filters to restore the full executive view.
+      </p>
+      <button id="btnEmptyReset" type="button"
+        class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-semibold cursor-pointer transition">
+        Reset All Filters
+      </button>
+    </div>
+
+    <!-- =========================================================
+         TAB 1: EXECUTIVE OVERVIEW
+         ========================================================= -->
+    <main id="tab-overview" class="tab-panel space-y-5">
+      <!-- 6 Animated KPI Cards with Mini SVG Sparklines -->
+      <div id="kpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4"></div>
+
+      <!-- Apples-to-Apples Jan–May YTD Growth Callout Strip -->
+      <div id="ytdCallout" class="exec-card px-5 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 border-l-4 border-l-cyan-500">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center flex-shrink-0">
+            <i data-lucide="calendar-range" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="text-xs font-bold tracking-wide uppercase text-cyan-400">Apples-to-Apples Jan–May YTD Growth</div>
+            <div class="text-xs mt-0.5" style="color: var(--text-secondary);">
+              2005 dataset ends May 31 — comparing identical Jan–May windows prevents false annual decline bias.
+            </div>
+          </div>
+        </div>
+        <div id="ytdMetrics" class="flex flex-wrap items-center gap-4 text-xs font-mono-num"></div>
+      </div>
+
+      <!-- Row: Trajectory Chart (8 cols) + Order Fulfillment Bridge (4 cols) -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <!-- Viz 1: Dual-Axis Revenue, Profit & Margin Trajectory -->
+        <div class="exec-card p-5 xl:col-span-8 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-sm font-bold flex items-center gap-2">
+                <i data-lucide="trending-up" class="w-4 h-4 text-indigo-400"></i>
+                Revenue, Gross Profit &amp; Margin Trajectory
+              </h2>
+              <p class="text-xs mt-0.5" style="color: var(--text-secondary);">Click any bar to cross-filter by that period</p>
+            </div>
+            <div id="granularityPills" class="flex items-center gap-1 p-1 rounded-xl" style="background: var(--pill-bg);">
+              <button data-gran="monthly" class="filter-pill active px-2.5 py-1 rounded-lg text-[11px] cursor-pointer">Monthly</button>
+              <button data-gran="quarterly" class="filter-pill px-2.5 py-1 rounded-lg text-[11px] cursor-pointer">Quarterly</button>
+              <button data-gran="yearly" class="filter-pill px-2.5 py-1 rounded-lg text-[11px] cursor-pointer">Yearly</button>
+            </div>
+          </div>
+          <div class="relative flex-1 min-h-[300px]">
+            <canvas id="trajectoryChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Viz 3: Order Fulfillment Revenue Bridge / Status Donut -->
+        <div class="exec-card p-5 xl:col-span-4 flex flex-col">
+          <div class="mb-3">
+            <h2 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-400"></i>
+              Order Fulfillment &amp; Risk Bridge
+            </h2>
+            <p class="text-xs mt-0.5" style="color: var(--text-secondary);">Click any status slice or bar to filter</p>
+          </div>
+          <div class="relative h-[180px] flex items-center justify-center">
+            <canvas id="statusDonutChart"></canvas>
+            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+              <span class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--text-muted);">Shipped Rate</span>
+              <span id="donutCenterPct" class="text-xl font-extrabold font-mono-num text-emerald-400">0%</span>
+            </div>
+          </div>
+          <div id="statusBridgeBars" class="mt-4 space-y-2.5 flex-1"></div>
+        </div>
+      </div>
+
+      <!-- Viz 2: Innovative Year x Month Seasonality Heatmap Matrix -->
+      <div class="exec-card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="grid-3x3" class="w-4 h-4 text-cyan-400"></i>
+              Year × Month Seasonality Heatmap Matrix
+            </h2>
+            <p class="text-xs mt-0.5" style="color: var(--text-secondary);">
+              Exposes massive Q4 November surges (~$988K / ~$979K). Click any cell to filter by that exact month.
+            </p>
+          </div>
+          <div id="heatmapMetricPills" class="flex items-center gap-1 p-1 rounded-xl" style="background: var(--pill-bg);">
+            <button data-metric="revenue" class="filter-pill active px-2.5 py-1 rounded-lg text-[11px] cursor-pointer">Revenue</button>
+            <button data-metric="orders" class="filter-pill px-2.5 py-1 rounded-lg text-[11px] cursor-pointer">Orders</button>
+            <button data-metric="margin" class="filter-pill px-2.5 py-1 rounded-lg text-[11px] cursor-pointer">Margin %</button>
+          </div>
+        </div>
+        <div id="heatmapContainer" class="overflow-x-auto"></div>
+      </div>
+
+      <!-- Live Decision Intelligence Panel -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold flex items-center gap-2">
+            <i data-lucide="brain-circuit" class="w-4 h-4 text-indigo-400"></i>
+            Live Decision Intelligence — Strategic Action Recommendations
+          </h2>
+          <span class="text-[11px]" style="color: var(--text-muted);">Dynamically computed from active filter slice</span>
+        </div>
+        <div id="insightsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+      </div>
+    </main>
+
+    <!-- =========================================================
+         TAB 2: GLOBAL MARKETS & GEOGRAPHY
+         ========================================================= -->
+    <main id="tab-markets" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <!-- Viz 4: Interactive Custom SVG Global Market Bubble Map -->
+        <div class="exec-card p-5 xl:col-span-7 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-bold flex items-center gap-2">
+                <i data-lucide="map" class="w-4 h-4 text-cyan-400"></i>
+                Global Market Bubble Map (21 Markets)
+              </h2>
+              <p class="text-xs mt-0.5" style="color: var(--text-secondary);">Bubble size = Revenue · Color = Gross Margin % · Click any market to filter</p>
+            </div>
+            <div class="flex items-center gap-3 text-[11px]">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>&lt;39%</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>39–40.5%</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>&gt;40.5%</span>
+            </div>
+          </div>
+          <div id="worldMapContainer" class="relative w-full rounded-xl overflow-hidden border" style="background: var(--map-ocean); border-color: var(--border-subtle); aspect-ratio: 16 / 9;"></div>
+        </div>
+
+        <!-- Viz 5: Interactive Squarified Market Treemap -->
+        <div class="exec-card p-5 xl:col-span-5 flex flex-col">
+          <div class="mb-3">
+            <h2 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="layout-grid" class="w-4 h-4 text-indigo-400"></i>
+              Squarified Market Share Treemap
+            </h2>
+            <p class="text-xs mt-0.5" style="color: var(--text-secondary);">Proportional revenue blocks shaded by Gross Margin %. Click to cross-filter.</p>
+          </div>
+          <div id="treemapContainer" class="relative w-full flex-1 min-h-[320px] rounded-xl overflow-hidden"></div>
+        </div>
+      </div>
+
+      <!-- Country Performance Scorecard Table -->
+      <div class="exec-card p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="flag" class="w-4 h-4 text-emerald-400"></i>
+              Country Performance Scorecard
+            </h2>
+            <p class="text-xs mt-0.5" style="color: var(--text-secondary);">Click any country row to filter the entire dashboard</p>
+          </div>
+          <span id="countryCountLabel" class="text-xs font-mono-num" style="color: var(--text-muted);"></span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b text-[11px] uppercase tracking-wider" style="border-color: var(--border-subtle); color: var(--text-muted);">
+                <th class="py-2.5 px-3">Rank</th>
+                <th class="py-2.5 px-3">Country</th>
+                <th class="py-2.5 px-3 w-48">Revenue &amp; Share</th>
+                <th class="py-2.5 px-3 text-right">Gross Profit</th>
+                <th class="py-2.5 px-3 text-center">Margin %</th>
+                <th class="py-2.5 px-3 text-right">Orders</th>
+                <th class="py-2.5 px-3 text-right">AOV</th>
+                <th class="py-2.5 px-3 text-right">Customers</th>
+                <th class="py-2.5 px-3 text-right">Top Rep</th>
+              </tr>
+            </thead>
+            <tbody id="countryScorecardBody" class="divide-y" style="border-color: var(--border-subtle);"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- =========================================================
+         TAB 3: SALES TEAM & CUSTOMER CONCENTRATION
+         ========================================================= -->
+    <main id="tab-team" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <!-- Viz 6: 4-Quadrant Sales Rep Efficiency Matrix -->
+        <div class="exec-card p-5 xl:col-span-7 flex flex-col">
+          <div class="mb-3">
+            <h2 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="crosshair" class="w-4 h-4 text-indigo-400"></i>
+              4-Quadrant Sales Rep Efficiency Matrix
+            </h2>
+            <p class="text-xs mt-0.5" style="color: var(--text-secondary);">X: Total Sales · Y: Gross Margin % · Size: Order Count · Click any bubble to filter</p>
+          </div>
+          <div class="relative flex-1 min-h-[360px]">
+            <canvas id="repMatrixChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Interactive Rep Leaderboard -->
+        <div class="exec-card p-5 xl:col-span-5 flex flex-col">
+          <div class="mb-3">
+            <h2 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="award" class="w-4 h-4 text-amber-400"></i>
+              Sales Rep Leaderboard
+            </h2>
+            <p class="text-xs mt-0.5" style="color: var(--text-secondary);">Click a rep to cross-filter all charts</p>
+          </div>
+          <div class="overflow-y-auto max-h-[360px] pr-1">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="sticky top-0" style="background: var(--bg-surface);">
+                <tr class="border-b text-[10px] uppercase tracking-wider" style="border-color: var(--border-subtle); color: var(--text-muted);">
+                  <th class="py-2 px-2">Sales Rep</th>
+                  <th class="py-2 px-2 text-right">Sales</th>
+                  <th class="py-2 px-2 text-center">Margin</th>
+                  <th class="py-2 px-2 text-right">AOV</th>
+                  <th class="py-2 px-2 text-right">At Risk</th>
+                </tr>
+              </thead>
+              <tbody id="repLeaderboardBody" class="divide-y" style="border-color: var(--border-subtle);"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <!-- Viz 7: Customer Pareto Concentration Curve (80/20) -->
+        <div class="exec-card p-5 xl:col-span-7 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-bold flex items-center gap-2">
+                <i data-lucide="activity" class="w-4 h-4 text-cyan-400"></i>
+                Customer Pareto Concentration Curve (80/20)
+              </h2>
+              <p class="text-xs mt-0.5" style="color: var(--text-secondary);">Ranked customer revenue &amp; cumulative share — toggle Whale Stress-Test above to simulate</p>
+            </div>
+            <div id="paretoCallouts" class="flex items-center gap-2 text-[11px] font-mono-num"></div>
+          </div>
+          <div class="relative flex-1 min-h-[290px]">
+            <canvas id="paretoChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Viz 8: Order-Level Gross Margin Distribution Histogram -->
+        <div class="exec-card p-5 xl:col-span-5 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-bold flex items-center gap-2">
+                <i data-lucide="bar-chart-2" class="w-4 h-4 text-emerald-400"></i>
+                Order Gross Margin Distribution
+              </h2>
+              <p class="text-xs mt-0.5" style="color: var(--text-secondary);">Highlights median margin &amp; flags low-margin pricing outliers</p>
+            </div>
+            <div id="marginMedianBadge" class="text-[11px] font-mono-num px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"></div>
+          </div>
+          <div class="relative flex-1 min-h-[290px]">
+            <canvas id="marginHistChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- =========================================================
+         TAB 4: RISK QUEUE & ORDER LEDGER
+         ========================================================= -->
+    <main id="tab-ledger" class="tab-panel hidden space-y-5">
+      <!-- Actionable Risk Priority Cards -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400"></i>
+              Actionable Risk &amp; Pipeline Queue (Disputed · On Hold · In Process)
+            </h2>
+            <p class="text-xs mt-0.5" style="color: var(--text-secondary);">Sorted by Revenue exposure descending for immediate executive follow-up</p>
+          </div>
+          <span id="riskQueueSummary" class="text-xs font-mono-num font-semibold text-rose-400"></span>
+        </div>
+        <div id="riskCardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Full Interactive Order Explorer Table -->
+      <div class="exec-card p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="table-2" class="w-4 h-4 text-indigo-400"></i>
+              Interactive Order Ledger
+            </h2>
+            <p id="ledgerCountText" class="text-xs mt-0.5" style="color: var(--text-secondary);"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="relative">
+              <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2" style="color: var(--text-muted);"></i>
+              <input id="ledgerSearch" type="text" placeholder="Search Order #, Customer, Country, Rep..."
+                class="pl-8 pr-3 py-1.5 rounded-xl text-xs outline-none w-64 border transition"
+                style="background: var(--pill-bg); border-color: var(--border-subtle); color: var(--text-primary);" />
+            </div>
+            <select id="pageSizeSelect" class="exec-select">
+              <option value="15">15 / page</option>
+              <option value="25" selected>25 / page</option>
+              <option value="50">50 / page</option>
+              <option value="9999">All Rows</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr id="ledgerHeaderRow" class="border-b text-[11px] uppercase tracking-wider select-none" style="border-color: var(--border-subtle); color: var(--text-muted);">
+                <th data-sort="orderNumber" class="py-2.5 px-3 cursor-pointer hover:text-indigo-400">Order #</th>
+                <th data-sort="orderDate" class="py-2.5 px-3 cursor-pointer hover:text-indigo-400">Date</th>
+                <th data-sort="status" class="py-2.5 px-3 cursor-pointer hover:text-indigo-400">Status</th>
+                <th data-sort="customerNumber" class="py-2.5 px-3 cursor-pointer hover:text-indigo-400">Cust #</th>
+                <th data-sort="country" class="py-2.5 px-3 cursor-pointer hover:text-indigo-400">Country</th>
+                <th data-sort="salesRep" class="py-2.5 px-3 cursor-pointer hover:text-indigo-400">Sales Rep</th>
+                <th data-sort="totalSales" class="py-2.5 px-3 text-right cursor-pointer hover:text-indigo-400">Sales</th>
+                <th data-sort="totalCost" class="py-2.5 px-3 text-right cursor-pointer hover:text-indigo-400">Cost</th>
+                <th data-sort="totalProfit" class="py-2.5 px-3 text-right cursor-pointer hover:text-indigo-400">Profit</th>
+                <th data-sort="marginPct" class="py-2.5 px-3 text-center cursor-pointer hover:text-indigo-400">Margin %</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerTableBody" class="divide-y" style="border-color: var(--border-subtle);"></tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t" style="border-color: var(--border-subtle);">
+          <span id="paginationInfo" class="text-xs font-mono-num" style="color: var(--text-muted);"></span>
+          <div class="flex items-center gap-1.5">
+            <button id="btnPrevPage" type="button" class="filter-pill px-3 py-1.5 rounded-lg text-xs cursor-pointer">Prev</button>
+            <span id="pageIndicator" class="text-xs font-mono-num px-2">1 / 1</span>
+            <button id="btnNextPage" type="button" class="filter-pill px-3 py-1.5 rounded-lg text-xs cursor-pointer">Next</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="text-center text-[11px] py-3" style="color: var(--text-muted);">
+      ClassicModels Executive BI · Self-Contained Interactive Analytics Suite · Built for Data-Driven Executive Decisions
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION JAVASCRIPT
+       ========================================================= -->
+  <script>
+    /********************************************************************
+     * 1. EXACT EMBEDDED COMPACT DATASET (100% OF ALL 326 ORDER RECORDS)
+     ********************************************************************/
+    const COMPACT_DATA = {"s":["Cancelled","Disputed","In Process","On Hold","Resolved","Shipped"],"c":["Australia","Austria","Belgium","Canada","Denmark","Finland","France","Germany","Hong Kong","Ireland","Italy","Japan","New Zealand","Norway","Philippines","Singapore","Spain","Sweden","Switzerland","UK","USA"],"r":[[1611,"Andy Fixter"],[1504,"Barry Jones"],[1286,"Foon Yue Tseng"],[1323,"George Vanauf"],[1370,"Gerard Hernandez"],[1188,"Julie Firrelli"],[1501,"Larry Bott"],[1165,"Leslie Jennings"],[1166,"Leslie Thompson"],[1337,"Loui Bondur"],[1621,"Mami Nishi"],[1702,"Martin Gerard"],[1401,"Pamela Castillo"],[1612,"Peter Marsh"],[1216,"Steve Patterson"]],"d":[[10123,"2003-05-20",5,103,6,4,14571.44,7898.36],[10298,"2004-09-27",5,103,6,4,6066.78,3465.97],[10345,"2004-11-25",5,103,6,4,1676.14,886.23],[10124,"2003-05-21",5,112,20,8,32641.98,20050.72],[10278,"2004-08-06",5,112,20,8,33347.88,20036.97],[10346,"2004-11-29",5,112,20,8,14191.12,8780.57],[10120,"2003-04-29",5,114,0,0,45864.03,27349.85],[10125,"2003-05-21",5,114,0,0,7565.08,4406.88],[10223,"2004-02-20",5,114,0,0,44894.74,26546.95],[10342,"2004-11-24",5,114,0,0,40265.6,26103.52],[10347,"2004-11-29",5,114,0,0,41995.62,25866.8],[10275,"2004-07-23",5,119,6,4,47924.19,29973.18],[10315,"2004-10-29",5,119,6,4,19501.82,12197.6],[10375,"2005-02-03",5,119,6,4,49523.67,29191.11],[10425,"2005-05-31",2,119,6,4,41623.44,26335.93],[10103,"2003-01-29",5,121,13,1,50218.95,31391.84],[10158,"2003-10-10",5,121,13,1,1491.38,821.04],[10309,"2004-10-15",5,121,13,1,17876.32,9895.95],[10325,"2004-11-05",5,121,13,1,34638.14,20724.44],[10113,"2003-03-26",5,124,20,7,11044.3,6424.1],[10135,"2003-07-02",5,124,20,7,55601.84,33692.87],[10142,"2003-08-08",5,124,20,7,56052.56,33460.79],[10182,"2003-11-12",5,124,20,7,45084.38,27228.09],[10229,"2004-03-11",5,124,20,7,43369.3,26609.18],[10271,"2004-07-20",5,124,20,7,37430.89,22191.37],[10282,"2004-08-20",5,124,20,7,47979.98,29338.6],[10312,"2004-10-21",5,124,20,7,55639.66,31716.3],[10335,"2004-11-19",5,124,20,7,6466.44,3937.15],[10357,"2004-12-10",5,124,20,7,40676.26,25374.78],[10368,"2005-01-19",5,124,20,7,13874.75,8713.58],[10371,"2005-01-23",5,124,20,7,35137.54,20615.09],[10382,"2005-02-17",5,124,20,7,47765.59,28497.65],[10385,"2005-02-28",5,124,20,7,4466.71,2649.68],[10390,"2005-03-04",5,124,20,7,55902.5,33832.12],[10396,"2005-03-23",5,124,20,7,27695.54,17412.6],[10421,"2005-05-29",2,124,20,7,7639.1,3364.0],[10101,"2003-01-09",5,128,7,1,10549.01,5312.27],[10230,"2004-03-15",5,128,7,1,33820.62,22136.12],[10300,"2003-10-04",5,128,7,1,24101.81,14878.49],[10323,"2004-11-05",5,128,7,1,7466.32,5882.54],[10111,"2003-03-25",5,129,20,7,16537.85,10476.58],[10201,"2003-12-01",5,129,20,7,23923.93,12879.75],[10333,"2004-11-18",5,129,20,7,26248.78,15261.8],[10107,"2003-02-24",5,131,20,3,22292.62,12984.85],[10248,"2004-05-07",0,131,20,3,41445.21,24729.28],[10292,"2004-09-08",5,131,20,3,35321.97,22597.31],[10329,"2004-11-15",5,131,20,3,50025.35,30104.61],[10104,"2003-01-31",5,141,16,4,40206.2,24525.4],[10128,"2003-06-06",5,141,16,4,13884.99,9220.24],[10133,"2003-06-27",5,141,16,4,22366.04,13521.19],[10153,"2003-09-28",5,141,16,4,44939.85,27512.38],[10156,"2003-10-08",5,141,16,4,4599.52,2996.4],[10190,"2003-11-19",5,141,16,4,10721.86,6812.9],[10203,"2003-12-02",5,141,16,4,40062.53,23982.68],[10205,"2003-12-03",5,141,16,4,13059.16,7466.08],[10212,"2004-01-16",5,141,16,4,59830.55,37956.57],[10244,"2004-04-29",5,141,16,4,26155.91,15612.97],[10246,"2004-05-05",5,141,16,4,35420.74,21425.81],[10262,"2004-06-24",0,141,16,4,47065.36,27868.19],[10279,"2004-08-09",5,141,16,4,20009.53,12923.86],[10311,"2004-10-16",5,141,16,4,36140.38,20138.96],[10350,"2004-12-02",5,141,16,4,46493.16,29064.79],[10355,"2004-12-07",5,141,16,4,25529.78,15886.59],[10358,"2004-12-10",5,141,16,4,44185.46,27264.9],[10378,"2005-02-10",5,141,16,4,32289.12,18806.53],[10379,"2005-02-10",5,141,16,4,16621.27,8849.32],[10380,"2005-02-16",5,141,16,4,34404.21,20832.44],[10383,"2005-02-22",5,141,16,4,36851.98,22271.71],[10386,"2005-03-01",4,141,16,4,46968.52,29036.78],[10394,"2005-03-15",5,141,16,4,18102.74,11168.91],[10412,"2005-05-03",5,141,16,4,46895.48,27090.32],[10417,"2005-05-13",1,141,16,4,28574.9,15817.18],[10424,"2005-05-31",2,141,16,4,29310.3,16116.78],[10112,"2003-03-24",5,144,17,1,7674.94,4256.76],[10320,"2004-11-03",5,144,17,1,16799.03,9639.43],[10326,"2004-11-09",5,144,17,1,19206.68,12392.97],[10334,"2004-11-19",3,144,17,1,23014.17,15267.28],[10105,"2003-02-11",5,145,4,12,53959.21,32584.88],[10238,"2004-04-09",5,145,4,12,28211.7,16701.06],[10256,"2004-06-08",5,145,4,12,4710.73,2764.62],[10327,"2004-11-10",4,145,4,12,20564.86,12419.65],[10406,"2005-04-15",1,145,4,12,21638.62,13641.23],[10194,"2003-11-25",5,146,6,9,39712.1,23318.51],[10208,"2004-01-02",5,146,6,9,49614.72,30217.7],[10227,"2004-03-02",5,146,6,9,40978.53,23557.95],[10117,"2003-04-16",5,148,15,10,44380.15,26541.4],[10150,"2003-09-19",5,148,15,10,38350.15,23716.05],[10165,"2003-10-22",5,148,15,10,67392.85,40927.28],[10277,"2004-08-04",5,148,15,10,2611.84,1644.44],[10387,"2005-03-02",5,148,15,10,3516.04,2944.48],[10127,"2003-06-03",5,151,20,2,58841.35,34744.28],[10204,"2003-12-02",5,151,20,2,58793.53,34790.25],[10267,"2004-07-07",5,151,20,2,20314.44,13021.09],[10349,"2004-12-01",5,151,20,2,39964.63,22988.24],[10272,"2004-07-20",5,157,20,14,23715.7,14103.85],[10281,"2004-08-19",5,157,20,14,39641.43,24869.62],[10318,"2004-11-02",5,157,20,14,35152.12,21257.55],[10422,"2005-05-30",2,157,20,14,5849.44,3698.12],[10140,"2003-07-24",5,161,20,7,38675.13,23272.24],[10168,"2003-10-28",5,161,20,7,50743.65,31433.5],[10317,"2004-11-02",5,161,20,7,2434.25,1268.05],[10362,"2005-01-05",5,161,20,7,12692.19,7060.67],[10217,"2004-02-04",5,166,15,13,22474.17,14660.51],[10259,"2004-06-15",5,166,15,13,44160.92,26896.73],[10288,"2004-09-01",5,166,15,13,38785.48,23156.69],[10409,"2005-04-23",5,166,15,13,2326.18,1727.65],[10181,"2003-11-12",5,167,13,1,55069.55,32521.97],[10188,"2003-11-18",5,167,13,1,29954.91,17515.11],[10289,"2004-09-03",5,167,13,1,12538.01,6933.33],[10180,"2003-11-11",5,171,6,4,42783.81,24363.48],[10224,"2004-02-21",5,171,6,4,18997.89,10274.83],[10114,"2003-04-01",5,172,6,9,33383.14,20538.76],[10286,"2004-08-28",5,172,6,9,1960.8,1252.1],[10336,"2004-11-20",5,172,6,9,51209.58,30112.49],[10228,"2004-03-10",5,173,20,5,20355.24,11508.97],[10249,"2004-05-08",5,173,20,5,11843.45,6955.02],[10172,"2003-11-05",5,175,20,3,24879.08,14153.6],[10263,"2004-06-28",5,175,20,3,42044.77,23442.25],[10413,"2005-05-05",5,175,20,3,28500.78,16515.27],[10210,"2004-01-12",5,177,11,10,47177.59,28803.28],[10240,"2004-04-13",5,177,11,10,15183.63,9197.76],[10102,"2003-01-10",5,181,20,2,5494.78,3358.84],[10237,"2004-04-05",5,181,20,2,22602.36,12918.1],[10324,"2004-11-05",5,181,20,2,44400.5,27941.2],[10155,"2003-10-06",5,186,5,6,37602.48,22294.09],[10299,"2004-09-30",5,186,5,6,34341.08,19729.37],[10377,"2005-02-09",5,186,5,6,23602.9,14714.47],[10110,"2003-03-18",5,187,19,6,48425.69,27936.18],[10306,"2004-10-14",5,187,19,6,52825.29,32272.19],[10332,"2004-11-17",5,187,19,6,47159.11,28105.86],[10220,"2004-02-12",5,189,9,1,32538.74,20180.74],[10297,"2004-09-16",5,189,9,1,17359.53,10129.24],[10130,"2003-06-16",5,198,20,14,6036.96,4195.54],[10290,"2004-09-07",5,198,20,14,5858.56,4081.74],[10352,"2004-12-03",5,198,20,14,9658.74,6690.96],[10253,"2004-06-01",0,201,19,6,45443.54,27792.28],[10302,"2003-10-06",5,201,19,6,23908.24,14175.44],[10403,"2005-04-08",5,201,19,6,37258.94,21119.36],[10206,"2003-12-05",5,202,3,3,36527.61,20569.23],[10313,"2004-10-22",5,202,3,3,33594.58,20669.97],[10276,"2004-08-02",5,204,20,5,51152.86,28867.01],[10294,"2004-09-10",5,204,20,5,4424.4,2413.35],[10145,"2003-08-25",5,205,20,8,50342.74,29662.05],[10189,"2003-11-18",5,205,20,8,3879.96,1855.56],[10367,"2005-01-12",5,205,20,8,39580.6,21887.81],[10241,"2004-04-13",5,209,6,4,36069.26,20325.42],[10255,"2004-06-04",5,209,6,4,4632.31,2504.01],[10405,"2005-04-14",5,209,6,4,35157.75,21503.29],[10187,"2003-11-15",5,211,8,10,28287.73,18077.11],[10200,"2003-12-01",5,211,8,10,17193.06,10535.0],[10118,"2003-04-21",5,216,16,11,3101.4,1839.24],[10197,"2003-11-26",5,216,16,11,40473.86,25976.04],[10340,"2004-11-24",5,216,16,11,24945.21,16591.65],[10154,"2003-10-02",5,219,20,8,4465.85,2677.13],[10376,"2005-02-08",5,219,20,8,3452.75,2630.6],[10161,"2003-10-17",5,227,4,12,36164.46,22211.79],[10314,"2004-10-22",5,227,4,12,53745.34,33042.39],[10171,"2003-11-05",5,233,3,2,16909.84,9831.74],[10261,"2004-06-17",5,233,3,2,22997.45,14937.95],[10411,"2005-05-01",5,233,3,2,29070.38,18351.12],[10222,"2004-02-19",5,239,20,8,56822.65,34733.3],[10226,"2004-02-26",5,239,20,8,23552.59,14047.24],[10232,"2004-03-20",5,240,19,6,24995.61,15998.67],[10316,"2004-11-01",5,240,19,6,46788.14,28976.29],[10136,"2003-07-04",5,242,6,4,14232.7,8661.69],[10178,"2003-11-08",5,242,6,4,33818.34,20268.37],[10397,"2005-03-28",5,242,6,4,12432.32,7648.14],[10280,"2004-08-17",5,249,10,12,48298.99,28092.55],[10293,"2004-09-09",5,249,10,12,33924.24,20030.05],[10134,"2003-07-01",5,250,6,9,23419.47,12472.72],[10356,"2004-12-09",5,250,6,9,26311.63,16071.04],[10395,"2005-03-17",5,250,6,9,17928.09,10724.62],[10216,"2004-02-02",5,256,6,4,5759.42,3349.7],[10304,"2004-10-11",5,256,6,4,53116.99,30915.91],[10191,"2003-11-20",5,259,7,1,27988.47,16351.18],[10310,"2004-10-16",5,259,7,1,61234.67,36127.95],[10235,"2004-04-02",5,260,3,3,29284.42,18454.68],[10283,"2004-08-20",5,260,3,3,37527.58,24238.39],[10148,"2003-09-11",5,276,0,0,41554.73,24910.2],[10169,"2003-11-04",5,276,0,0,38547.19,22157.46],[10370,"2005-01-20",5,276,0,0,27083.78,17071.26],[10391,"2005-03-09",5,276,0,0,29848.52,18343.64],[10106,"2003-02-17",5,278,10,12,52151.81,30853.59],[10173,"2003-11-05",5,278,10,12,37723.79,21839.36],[10328,"2004-11-12",5,278,10,12,37654.09,22527.11],[10139,"2003-07-16",5,282,0,0,24013.52,14133.14],[10270,"2004-07-19",5,282,0,0,35806.73,23072.3],[10361,"2004-12-17",5,282,0,0,31835.36,18638.69],[10420,"2005-05-29",2,282,0,0,42251.51,25731.54],[10285,"2004-08-27",5,286,20,14,43134.04,25334.66],[10305,"2004-10-13",5,286,20,14,47411.33,28873.02],[10225,"2004-02-22",5,298,18,11,47375.92,28696.68],[10287,"2004-08-30",5,298,18,11,61402.0,36687.49],[10284,"2004-08-21",5,299,13,1,32260.16,19282.82],[10301,"2003-10-05",5,299,13,1,36798.88,24110.46],[10151,"2003-09-21",5,311,5,6,32723.04,19328.06],[10239,"2004-04-12",5,311,5,6,16212.59,10549.53],[10373,"2005-01-31",5,311,5,6,46770.52,27493.61],[10221,"2004-02-18",5,314,2,12,16901.38,10892.08],[10273,"2004-07-21",5,314,2,12,45352.47,28332.13],[10423,"2005-05-30",2,314,2,12,8597.73,5765.41],[10195,"2003-11-25",5,319,20,3,36092.4,21350.42],[10308,"2004-10-15",5,319,20,3,42339.76,25266.73],[10143,"2003-08-10",5,320,20,5,41016.75,25581.39],[10185,"2003-11-14",5,320,20,5,52548.49,31911.35],[10365,"2005-01-07",5,320,20,5,8307.28,5243.64],[10159,"2003-10-10",5,321,20,7,54682.68,30772.0],[10162,"2003-10-18",5,321,20,7,30876.44,17333.19],[10381,"2005-02-17",5,321,20,7,32626.09,19203.84],[10384,"2005-02-23",5,321,20,7,14155.57,9357.47],[10132,"2003-06-25",5,323,12,13,2880.0,1958.4],[10254,"2004-06-03",5,323,12,13,37281.36,23275.12],[10354,"2004-12-04",5,323,12,13,39440.59,22985.05],[10393,"2005-03-11",5,323,12,13,33593.32,21326.92],[10404,"2005-04-08",5,323,12,13,41426.81,25062.6],[10129,"2003-06-12",5,324,19,6,29429.14,18290.98],[10175,"2003-11-06",5,324,19,6,37455.77,23439.48],[10351,"2004-12-03",5,324,19,6,13671.82,7158.34],[10233,"2004-03-29",5,328,20,3,7178.66,4085.53],[10251,"2004-05-18",5,328,20,3,31102.85,16986.75],[10401,"2005-04-03",3,328,20,3,43525.04,28493.7],[10152,"2003-09-25",5,333,0,0,9821.32,6513.15],[10174,"2003-11-06",5,333,0,0,23936.53,13431.0],[10374,"2005-02-02",5,333,0,0,21432.31,12666.83],[10141,"2003-08-01",5,334,5,6,29716.86,18696.6],[10247,"2004-05-05",5,334,5,6,28394.54,15994.78],[10363,"2005-01-06",5,334,5,6,45785.34,29109.51],[10183,"2003-11-13",5,339,20,5,34606.28,22629.98],[10307,"2004-10-14",5,339,20,5,23333.06,14571.57],[10177,"2003-11-07",5,344,16,11,31428.21,19713.61],[10231,"2004-03-19",5,344,16,11,15322.93,8084.23],[10160,"2003-10-11",5,347,20,8,20452.5,14122.64],[10209,"2004-01-09",5,347,20,8,21053.69,12455.18],[10122,"2003-05-08",5,350,6,9,50824.66,32538.89],[10344,"2004-11-25",5,350,6,9,18888.31,10665.18],[10364,"2005-01-06",5,350,6,9,1834.56,1158.72],[10121,"2003-05-07",5,353,6,9,16700.47,9386.97],[10137,"2003-07-10",5,353,6,9,13920.26,7688.0],[10343,"2004-11-24",5,353,6,9,17104.91,8986.42],[10359,"2004-12-15",5,353,6,9,32600.61,19333.74],[10398,"2005-03-30",5,353,6,9,46656.94,28889.4],[10202,"2003-12-02",5,357,12,13,20220.04,11725.6],[10260,"2004-06-16",0,357,12,13,37769.38,21527.11],[10410,"2005-04-29",5,357,12,13,36442.34,21857.14],[10264,"2004-06-30",5,362,20,14,18473.71,10239.62],[10295,"2004-09-10",5,362,20,14,15059.76,8329.92],[10414,"2005-05-06",3,362,20,14,50806.85,33221.25],[10100,"2003-01-06",5,363,20,14,10223.83,6283.47],[10192,"2003-11-20",5,363,20,14,55425.77,35579.36],[10322,"2004-11-04",5,363,20,14,50799.69,29496.07],[10147,"2003-09-05",5,379,20,5,32680.31,20227.55],[10274,"2004-07-21",5,379,20,5,12530.51,7173.83],[10369,"2005-01-20",5,379,20,5,28322.83,17163.18],[10116,"2003-04-11",5,381,2,12,1627.56,721.44],[10144,"2003-08-13",5,381,2,12,1128.2,660.4],[10338,"2004-11-22",5,381,2,12,12081.52,7519.25],[10366,"2005-01-10",5,381,2,12,14379.9,8622.1],[10119,"2003-04-28",5,382,1,12,35826.33,21343.89],[10269,"2004-07-16",5,382,1,12,6419.84,3857.28],[10341,"2004-11-24",5,382,1,12,42813.83,24017.96],[10419,"2005-05-17",5,382,1,12,52420.07,33536.26],[10108,"2003-03-03",5,385,14,10,51001.22,31129.78],[10198,"2003-11-27",5,385,14,10,20644.24,11201.46],[10330,"2004-11-16",5,385,14,10,15822.84,9149.38],[10176,"2003-11-06",5,386,10,12,38524.29,23316.61],[10266,"2004-07-06",5,386,10,12,51619.02,30809.7],[10416,"2005-05-10",5,386,10,12,35362.26,22862.59],[10258,"2004-06-15",5,398,11,10,22037.91,11991.98],[10339,"2004-11-23",5,398,11,10,48927.64,27329.16],[10372,"2005-01-26",5,398,11,10,33967.73,22413.46],[10408,"2005-04-22",5,398,11,10,615.45,326.25],[10211,"2004-01-15",5,406,6,9,49165.16,26853.98],[10252,"2004-05-26",5,406,6,9,25080.96,14188.41],[10402,"2005-04-07",5,406,6,9,12190.85,6639.08],[10234,"2004-03-30",5,412,12,13,31670.37,19110.25],[10268,"2004-07-12",5,412,12,13,35034.57,19024.71],[10418,"2005-05-16",5,412,12,13,23627.44,13798.24],[10296,"2004-09-15",5,415,7,1,31310.09,18276.74],[10115,"2003-04-04",5,424,20,2,21665.98,13667.2],[10163,"2003-10-20",5,424,20,2,22042.37,12920.3],[10337,"2004-11-21",5,424,20,2,25505.98,16625.28],[10131,"2003-06-16",5,447,20,3,17032.29,10310.57],[10146,"2003-09-03",5,447,20,3,6631.36,3576.62],[10353,"2004-12-04",5,447,20,3,26304.13,17123.18],[10167,"2003-10-23",0,448,17,1,44167.09,27772.83],[10291,"2004-09-08",5,448,17,1,48809.9,29972.44],[10389,"2005-03-03",5,448,17,1,27966.54,16420.72],[10250,"2004-05-11",5,450,20,7,42798.08,25653.15],[10257,"2004-06-14",5,450,20,7,16753.3,11108.73],[10400,"2005-04-01",5,450,20,7,31755.34,19756.5],[10407,"2005-04-22",3,450,20,7,52229.55,31086.52],[10164,"2003-10-21",4,452,1,12,27121.9,17237.38],[10170,"2003-11-04",5,452,1,12,15130.97,10360.65],[10392,"2005-03-10",5,452,1,12,8807.12,5103.85],[10196,"2003-11-26",5,455,20,2,38139.18,21870.67],[10245,"2004-05-04",5,455,20,2,32239.47,19242.08],[10242,"2004-04-20",5,456,20,2,1679.92,1000.5],[10319,"2004-11-03",5,456,20,2,27550.51,15163.91],[10126,"2003-05-28",5,458,16,11,57131.92,33566.74],[10214,"2004-01-26",5,458,16,11,22162.61,10925.55],[10348,"2004-11-01",5,458,16,11,33145.56,18755.41],[10166,"2003-10-21",5,462,20,14,9977.85,5561.76],[10321,"2004-11-04",5,462,20,14,48355.87,28647.14],[10388,"2005-03-03",5,462,20,14,30293.77,17532.54],[10193,"2003-11-21",5,471,0,0,35505.63,20486.81],[10265,"2004-07-02",5,471,0,0,9415.13,5808.26],[10415,"2005-05-09",1,471,0,0,10945.26,7137.13],[10157,"2003-10-09",5,473,10,12,17746.26,11529.87],[10218,"2004-02-09",5,473,10,12,7612.06,4295.52],[10199,"2003-12-01",5,475,20,8,7678.25,5307.14],[10215,"2004-01-29",5,475,20,8,36070.47,21254.65],[10184,"2003-11-14",5,484,16,11,47513.19,27708.4],[10303,"2004-10-06",5,484,16,11,3474.66,2053.8],[10109,"2003-03-10",5,486,20,3,25833.14,14190.72],[10236,"2004-04-03",5,486,20,3,5899.38,3418.59],[10331,"2004-11-17",5,486,20,3,45994.07,26518.71],[10149,"2003-09-12",5,487,20,7,29997.09,17058.31],[10219,"2004-02-10",5,487,20,7,12573.28,8281.94],[10186,"2003-11-14",5,489,19,6,22275.73,14252.84],[10213,"2004-01-22",5,489,19,6,7310.42,4465.27],[10207,"2003-12-09",5,495,20,5,59265.14,36803.68],[10243,"2004-04-26",5,495,20,5,6276.6,3493.37],[10138,"2003-07-07",5,496,12,13,32077.44,19946.11],[10179,"2003-11-11",5,496,12,13,22963.6,14796.21],[10360,"2004-12-16",5,496,12,13,52166.0,33049.89],[10399,"2005-04-01",5,496,12,13,30253.75,17897.08]]};
+
+    // Geographic coordinates (lat, lon) for all 21 markets
+    const COUNTRY_COORDS = {
+      "USA": [39.5, -98.35],
+      "Canada": [56.13, -106.35],
+      "UK": [54.5, -2.5],
+      "Ireland": [53.4, -8.2],
+      "France": [46.6, 2.2],
+      "Spain": [40.4, -3.7],
+      "Belgium": [50.85, 4.35],
+      "Germany": [51.16, 10.45],
+      "Switzerland": [46.8, 8.2],
+      "Italy": [41.87, 12.56],
+      "Austria": [47.5, 14.5],
+      "Denmark": [56.26, 9.5],
+      "Norway": [62.5, 10.0],
+      "Sweden": [62.0, 15.5],
+      "Finland": [64.0, 26.0],
+      "Japan": [36.2, 138.25],
+      "Hong Kong": [22.3, 114.17],
+      "Philippines": [12.88, 121.77],
+      "Singapore": [1.35, 103.82],
+      "Australia": [-25.27, 133.77],
+      "New Zealand": [-41.5, 174.0]
+    };
+
+    const STATUS_COLORS = {
+      "Shipped":    { hex: "#10B981", bg: "rgba(16, 185, 129, 0.16)", text: "#34D399" },
+      "In Process": { hex: "#06B6D4", bg: "rgba(6, 182, 212, 0.16)",  text: "#22D3EE" },
+      "Resolved":   { hex: "#6366F1", bg: "rgba(99, 102, 241, 0.16)", text: "#818CF8" },
+      "On Hold":    { hex: "#F59E0B", bg: "rgba(245, 158, 11, 0.16)", text: "#FBBF24" },
+      "Disputed":   { hex: "#F43F5E", bg: "rgba(244, 63, 94, 0.16)",  text: "#FB7185" },
+      "Cancelled":  { hex: "#EF4444", bg: "rgba(239, 68, 68, 0.16)",  text: "#F87171" }
+    };
+
+    const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const RISK_STATUSES = new Set(["Cancelled", "Disputed", "On Hold"]);
+
+    /********************************************************************
+     * 2. APPLICATION STATE
+     ********************************************************************/
+    let ALL_ORDERS = [];
+    let FILTERED_ORDERS = [];
+
+    const state = {
+      theme: "dark",
+      activeTab: "overview",
+      year: "All",
+      ymFilter: null,          // Optional exact "YYYY-MM" click filter from heatmap/trajectory
+      statuses: new Set(),     // Empty = All
+      country: "All",
+      rep: "All",
+      excludeWhales: false,
+      granularity: "monthly",  // monthly | quarterly | yearly
+      heatmapMetric: "revenue",// revenue | orders | margin
+      ledgerSearch: "",
+      ledgerSortCol: "orderDate",
+      ledgerSortDir: "desc",
+      ledgerPage: 1,
+      ledgerPageSize: 25
+    };
+
+    // Chart.js instances registry
+    const charts = {
+      trajectory: null,
+      statusDonut: null,
+      repMatrix: null,
+      pareto: null,
+      marginHist: null
+    };
+
+    /********************************************************************
+     * 3. DATA DECODER & CSV PARSER
+     ********************************************************************/
+    function decodeEmbeddedData() {
+      const { s, c, r, d } = COMPACT_DATA;
+      return d.map(row => {
+        const orderNumber = row[0];
+        const orderDate = row[1];
+        const status = s[row[2]];
+        const customerNumber = row[3];
+        const country = c[row[4]].trim();
+        const salesRepEmployeeNumber = r[row[5]][0];
+        const salesRep = r[row[5]][1].trim();
+        const totalSales = Number(row[6]);
+        const totalCost = Number(row[7]);
+        const totalProfit = +(totalSales - totalCost).toFixed(2);
+        const marginPct = totalSales > 0 ? (totalProfit / totalSales) * 100 : 0;
+        const year = Number(orderDate.slice(0, 4));
+        const month = Number(orderDate.slice(5, 7));
+        const ym = orderDate.slice(0, 7);
+        const quarter = `${year}-Q${Math.ceil(month / 3)}`;
+        return {
+          orderNumber, orderDate, status, customerNumber, country,
+          salesRepEmployeeNumber, salesRep, totalSales, totalCost,
+          totalProfit, marginPct, year, month, ym, quarter
+        };
+      });
+    }
+
+    function parseUploadedCsv(csvText) {
+      const lines = csvText.split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (lines.length < 2) throw new Error("CSV file appears empty.");
+
+      // Simple RFC-4180 aware line splitter
+      const splitLine = (line) => {
+        const res = [];
+        let cur = "", inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') { inQ = !inQ; }
+          else if (ch === ',' && !inQ) { res.push(cur.trim()); cur = ""; }
+          else { cur += ch; }
+        }
+        res.push(cur.trim());
+        return res;
+      };
+
+      const headers = splitLine(lines[0]).map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
+      const idx = (names) => headers.findIndex(h => names.includes(h));
+
+      const iOrder = idx(["ordernumber", "orderid"]);
+      const iDate  = idx(["orderdate", "date"]);
+      const iStat  = idx(["status", "orderstatus"]);
+      const iCust  = idx(["customernumber", "customerid"]);
+      const iCtry  = idx(["country", "market"]);
+      const iRepNo = idx(["salesrepemployeenumber", "repid"]);
+      const iRep   = idx(["salesrep", "salesrepname", "rep"]);
+      const iSales = idx(["totalsales", "sales", "revenue"]);
+      const iCost  = idx(["totalcost", "cost", "cogs"]);
+
+      if (iOrder < 0 || iDate < 0 || iSales < 0 || iCost < 0) {
+        throw new Error("Missing required columns (orderNumber, orderDate, totalSales, totalCost).");
+      }
+
+      let trimmedCount = 0;
+      const parsed = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = splitLine(lines[i]);
+        if (cols.length < 4) continue;
+        const rawCountry = cols[iCtry] || "Unknown";
+        const cleanCountry = rawCountry.trim();
+        if (rawCountry !== cleanCountry) trimmedCount++;
+
+        const orderDate = cols[iDate].slice(0, 10);
+        const totalSales = parseFloat(cols[iSales]) || 0;
+        const totalCost = parseFloat(cols[iCost]) || 0;
+        const totalProfit = +(totalSales - totalCost).toFixed(2);
+        const marginPct = totalSales > 0 ? (totalProfit / totalSales) * 100 : 0;
+        const year = Number(orderDate.slice(0, 4)) || 2004;
+        const month = Number(orderDate.slice(5, 7)) || 1;
+        const ym = `${year}-${String(month).padStart(2, "0")}`;
+        const quarter = `${year}-Q${Math.ceil(month / 3)}`;
+
+        parsed.push({
+          orderNumber: Number(cols[iOrder]) || i,
+          orderDate,
+          status: (cols[iStat] || "Shipped").trim(),
+          customerNumber: Number(cols[iCust]) || 0,
+          country: cleanCountry,
+          salesRepEmployeeNumber: iRepNo >= 0 ? (Number(cols[iRepNo]) || 0) : 0,
+          salesRep: iRep >= 0 ? (cols[iRep] || "Unassigned").trim() : "Unassigned",
+          totalSales, totalCost, totalProfit, marginPct, year, month, ym, quarter
+        });
+      }
+      return { parsed, trimmedCount };
+    }
+
+    /********************************************************************
+     * 4. FORMATTING & UI HELPERS
+     ********************************************************************/
+    const fmtCurrency = (v, compact = false) => {
+      if (!isFinite(v)) return "$0";
+      if (compact) {
+        const abs = Math.abs(v);
+        const sign = v < 0 ? "-" : "";
+        if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(2)}M`;
+        if (abs >= 1e3) return `${sign}$${(abs / 1e3).toFixed(1)}K`;
+        return `${sign}$${abs.toFixed(0)}`;
+      }
+      return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(v);
+    };
+
+    const fmtCurrencyExact = (v) =>
+      new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
+
+    const fmtPct = (v, dec = 1) => `${Number(v || 0).toFixed(dec)}%`;
+
+    function getMarginColor(m) {
+      if (m < 39.0) return "#F59E0B";
+      if (m <= 40.5) return "#6366F1";
+      return "#10B981";
+    }
+
+    function getMarginBadgeClass(m) {
+      if (m < 38.0) return "bg-rose-500/15 text-rose-400 border-rose-500/30";
+      if (m < 39.5) return "bg-amber-500/15 text-amber-400 border-amber-500/30";
+      if (m <= 41.0) return "bg-indigo-500/15 text-indigo-400 border-indigo-500/30";
+      return "bg-emerald-500/15 text-emerald-400 border-emerald-500/30";
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      document.getElementById("toastMessage").textContent = msg;
+      box.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.remove("show"), 3200);
+    }
+
+    // Floating Tooltip Controller
+    const tooltipEl = document.getElementById("floatingTooltip");
+    function showTooltip(evt, html) {
+      tooltipEl.innerHTML = html;
+      tooltipEl.classList.add("visible");
+      moveTooltip(evt);
+    }
+    function moveTooltip(evt) {
+      const pad = 14;
+      let x = evt.clientX + pad;
+      let y = evt.clientY + pad;
+      const rect = tooltipEl.getBoundingClientRect();
+      if (x + rect.width > window.innerWidth - 10) x = evt.clientX - rect.width - pad;
+      if (y + rect.height > window.innerHeight - 10) y = evt.clientY - rect.height - pad;
+      tooltipEl.style.left = `${x}px`;
+      tooltipEl.style.top = `${y}px`;
+    }
+    function hideTooltip() {
+      tooltipEl.classList.remove("visible");
+    }
+
+    function getThemeChartColors() {
+      const style = getComputedStyle(document.documentElement);
+      return {
+        grid: style.getPropertyValue("--chart-grid").trim(),
+        tick: style.getPropertyValue("--chart-tick").trim(),
+        text: style.getPropertyValue("--text-primary").trim()
+      };
+    }
+
+    /********************************************************************
+     * 5. FILTERING PIPELINE & CONTROL SYNC
+     ********************************************************************/
+    function populateFilterControls() {
+      const statuses = [...new Set(ALL_ORDERS.map(d => d.status))].sort((a, b) => {
+        const order = ["Shipped", "In Process", "On Hold", "Disputed", "Cancelled", "Resolved"];
+        return (order.indexOf(a) === -1 ? 99 : order.indexOf(a)) - (order.indexOf(b) === -1 ? 99 : order.indexOf(b));
+      });
+      const statusWrap = document.getElementById("statusPills");
+      statusWrap.innerHTML = `<button data-status="All" class="filter-pill active px-2.5 py-1 rounded-lg text-xs cursor-pointer">All</button>` +
+        statuses.map(st => {
+          const sc = STATUS_COLORS[st] || { hex: "#94A3B8" };
+          return `<button data-status="${st}" class="filter-pill px-2.5 py-1 rounded-lg text-xs cursor-pointer inline-flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full" style="background:${sc.hex}"></span>${st}
+          </button>`;
+        }).join("");
+
+      const countries = [...new Set(ALL_ORDERS.map(d => d.country))].sort();
+      const cSel = document.getElementById("countrySelect");
+      cSel.innerHTML = `<option value="All">All ${countries.length} Countries</option>` +
+        countries.map(c => `<option value="${c}">${c}</option>`).join("");
+
+      const reps = [...new Set(ALL_ORDERS.map(d => d.salesRep))].sort();
+      const rSel = document.getElementById("repSelect");
+      rSel.innerHTML = `<option value="All">All ${reps.length} Sales Reps</option>` +
+        reps.map(r => `<option value="${r}">${r}</option>`).join("");
+    }
+
+    function applyFilters() {
+      FILTERED_ORDERS = ALL_ORDERS.filter(d => {
+        if (state.year !== "All" && d.year !== Number(state.year)) return false;
+        if (state.ymFilter && d.ym !== state.ymFilter) return false;
+        if (state.statuses.size > 0 && !state.statuses.has(d.status)) return false;
+        if (state.country !== "All" && d.country !== state.country) return false;
+        if (state.rep !== "All" && d.salesRep !== state.rep) return false;
+        if (state.excludeWhales && (d.customerNumber === 141 || d.customerNumber === 124)) return false;
+        return true;
+      });
+      state.ledgerPage = 1;
+      syncControlVisuals();
+      renderAll();
+    }
+
+    function syncControlVisuals() {
+      // Year pills
+      document.querySelectorAll("#yearPills button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.year === String(state.year));
+      });
+      // Status pills
+      document.querySelectorAll("#statusPills button").forEach(btn => {
+        const st = btn.dataset.status;
+        if (st === "All") btn.classList.toggle("active", state.statuses.size === 0);
+        else btn.classList.toggle("active", state.statuses.has(st));
+      });
+      // Selects
+      document.getElementById("countrySelect").value = state.country;
+      document.getElementById("repSelect").value = state.rep;
+      // Whale switch
+      const ws = document.getElementById("whaleSwitch");
+      ws.classList.toggle("checked", state.excludeWhales);
+      ws.setAttribute("aria-checked", String(state.excludeWhales));
+
+      // Active filter chips
+      const chips = [];
+      if (state.year !== "All") chips.push({ label: `Year: ${state.year}`, clear: () => { state.year = "All"; applyFilters(); } });
+      if (state.ymFilter) chips.push({ label: `Month: ${state.ymFilter}`, clear: () => { state.ymFilter = null; applyFilters(); } });
+      if (state.statuses.size > 0) chips.push({ label: `Status: ${[...state.statuses].join(", ")}`, clear: () => { state.statuses.clear(); applyFilters(); } });
+      if (state.country !== "All") chips.push({ label: `Country: ${state.country}`, clear: () => { state.country = "All"; applyFilters(); } });
+      if (state.rep !== "All") chips.push({ label: `Rep: ${state.rep}`, clear: () => { state.rep = "All"; applyFilters(); } });
+      if (state.excludeWhales) chips.push({ label: `Whales Excluded (#141 & #124)`, clear: () => { state.excludeWhales = false; applyFilters(); } });
+
+      const row = document.getElementById("activeFiltersRow");
+      const wrap = document.getElementById("activeChips");
+      if (chips.length > 0) {
+        row.classList.remove("hidden");
+        wrap.innerHTML = chips.map((ch, idx) => `
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+            ${ch.label}
+            <button data-chip="${idx}" class="hover:text-white cursor-pointer">&times;</button>
+          </span>
+        `).join("");
+        wrap.querySelectorAll("button").forEach(b => {
+          b.addEventListener("click", () => chips[Number(b.dataset.chip)].clear());
+        });
+      } else {
+        row.classList.add("hidden");
+      }
+    }
+
+    function resetAllFilters() {
+      state.year = "All";
+      state.ymFilter = null;
+      state.statuses.clear();
+      state.country = "All";
+      state.rep = "All";
+      state.excludeWhales = false;
+      state.ledgerSearch = "";
+      document.getElementById("ledgerSearch").value = "";
+      applyFilters();
+    }
+
+    /********************************************************************
+     * 6. MASTER RENDER DISPATCHER
+     ********************************************************************/
+    function renderAll() {
+      const emptyBanner = document.getElementById("emptyStateBanner");
+      const panels = document.querySelectorAll(".tab-panel");
+
+      // Update risk tab badge
+      const riskQueueCount = FILTERED_ORDERS.filter(d => ["Disputed", "On Hold", "In Process"].includes(d.status)).length;
+      document.getElementById("riskTabBadge").textContent = riskQueueCount;
+
+      if (FILTERED_ORDERS.length === 0) {
+        emptyBanner.classList.remove("hidden");
+        panels.forEach(p => p.classList.add("hidden"));
+        return;
+      }
+
+      emptyBanner.classList.add("hidden");
+      panels.forEach(p => p.classList.toggle("hidden", p.id !== `tab-${state.activeTab}`));
+
+      // Render active workspace (and lightweight shared elements)
+      if (state.activeTab === "overview") {
+        renderKPIs();
+        renderYtdCallout();
+        renderTrajectoryChart();
+        renderStatusBridge();
+        renderHeatmap();
+        renderInsights();
+      } else if (state.activeTab === "markets") {
+        renderWorldMap();
+        renderTreemap();
+        renderCountryScorecard();
+      } else if (state.activeTab === "team") {
+        renderRepMatrixAndLeaderboard();
+        renderParetoChart();
+        renderMarginHistogram();
+      } else if (state.activeTab === "ledger") {
+        renderRiskQueue();
+        renderLedgerTable();
+      }
+
+      lucide.createIcons();
+    }
+
+    /********************************************************************
+     * 7. TAB 1: EXECUTIVE OVERVIEW RENDERERS
+     ********************************************************************/
+    function buildSparklineSvg(values, color) {
+      if (!values || values.length < 2) return "";
+      const w = 88, h = 28, pad = 3;
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const range = max - min || 1;
+      const pts = values.map((v, i) => {
+        const x = pad + (i / (values.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((v - min) / range) * (h - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(" ");
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="overflow-visible flex-shrink-0">
+        <polyline fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
+      </svg>`;
+    }
+
+    function renderKPIs() {
+      const totalAllRev = ALL_ORDERS.reduce((s, d) => s + d.totalSales, 0) || 1;
+      const rev = FILTERED_ORDERS.reduce((s, d) => s + d.totalSales, 0);
+      const cost = FILTERED_ORDERS.reduce((s, d) => s + d.totalCost, 0);
+      const profit = FILTERED_ORDERS.reduce((s, d) => s + d.totalProfit, 0);
+      const margin = rev > 0 ? (profit / rev) * 100 : 0;
+      const orders = FILTERED_ORDERS.length;
+      const aov = orders > 0 ? rev / orders : 0;
+
+      const shippedRev = FILTERED_ORDERS.filter(d => d.status === "Shipped").reduce((s, d) => s + d.totalSales, 0);
+      const nonShippedRev = rev - shippedRev;
+
+      const margins = FILTERED_ORDERS.map(d => d.marginPct);
+      const minM = Math.min(...margins);
+      const maxM = Math.max(...margins);
+      const baselineDelta = margin - 39.84;
+
+      const custCounts = {};
+      FILTERED_ORDERS.forEach(d => { custCounts[d.customerNumber] = (custCounts[d.customerNumber] || 0) + 1; });
+      const activeCusts = Object.keys(custCounts).length;
+      const repeatCusts = Object.values(custCounts).filter(c => c > 1).length;
+      const repeatRate = activeCusts > 0 ? (repeatCusts / activeCusts) * 100 : 0;
+
+      const riskOrders = FILTERED_ORDERS.filter(d => RISK_STATUSES.has(d.status));
+      const riskRev = riskOrders.reduce((s, d) => s + d.totalSales, 0);
+
+      // Monthly series for sparklines
+      const ymMap = {};
+      FILTERED_ORDERS.forEach(d => {
+        if (!ymMap[d.ym]) ymMap[d.ym] = { rev: 0, profit: 0, orders: 0, risk: 0 };
+        ymMap[d.ym].rev += d.totalSales;
+        ymMap[d.ym].profit += d.totalProfit;
+        ymMap[d.ym].orders += 1;
+        if (RISK_STATUSES.has(d.status)) ymMap[d.ym].risk += d.totalSales;
+      });
+      const sortedYms = Object.keys(ymMap).sort();
+      const revSeries = sortedYms.map(k => ymMap[k].rev);
+      const profSeries = sortedYms.map(k => ymMap[k].profit);
+      const margSeries = sortedYms.map(k => ymMap[k].rev > 0 ? (ymMap[k].profit / ymMap[k].rev) * 100 : 0);
+      const ordSeries = sortedYms.map(k => ymMap[k].orders);
+      const riskSeries = sortedYms.map(k => ymMap[k].risk);
+
+      const cards = [
+        {
+          title: "Total Revenue",
+          value: fmtCurrency(rev, true),
+          sub: `${fmtPct((rev / totalAllRev) * 100)} of total · Shipped ${fmtCurrency(shippedRev, true)}`,
+          accent: "#6366F1",
+          icon: "dollar-sign",
+          spark: buildSparklineSvg(revSeries, "#6366F1")
+        },
+        {
+          title: "Gross Profit",
+          value: fmtCurrency(profit, true),
+          sub: `COGS: ${fmtCurrency(cost, true)} · Net Spread`,
+          accent: "#10B981",
+          icon: "trending-up",
+          spark: buildSparklineSvg(profSeries, "#10B981")
+        },
+        {
+          title: "Gross Margin %",
+          value: fmtPct(margin, 2),
+          sub: `${baselineDelta >= 0 ? "+" : ""}${baselineDelta.toFixed(2)}pp vs 39.84% · ${minM.toFixed(0)}–${maxM.toFixed(0)}%`,
+          accent: "#06B6D4",
+          icon: "percent",
+          spark: buildSparklineSvg(margSeries, "#06B6D4")
+        },
+        {
+          title: "Orders & AOV",
+          value: `${orders.toLocaleString()}`,
+          sub: `Avg Order Value: ${fmtCurrency(aov)}`,
+          accent: "#8B5CF6",
+          icon: "shopping-bag",
+          spark: buildSparklineSvg(ordSeries, "#8B5CF6")
+        },
+        {
+          title: "Active Customers",
+          value: `${activeCusts}`,
+          sub: `Repeat Buyer Rate: ${fmtPct(repeatRate, 1)} (${repeatCusts})`,
+          accent: "#3B82F6",
+          icon: "users",
+          spark: buildSparklineSvg(ordSeries.map((o, i) => o * 0.7 + (i % 3)), "#3B82F6")
+        },
+        {
+          title: "Revenue at Risk",
+          value: fmtCurrency(riskRev, true),
+          sub: `${riskOrders.length} Orders (Cancelled / Disputed / Hold)`,
+          accent: "#F43F5E",
+          icon: "alert-octagon",
+          spark: buildSparklineSvg(riskSeries, "#F43F5E"),
+          highlightRisk: riskRev > 0
+        }
+      ];
+
+      document.getElementById("kpiGrid").innerHTML = cards.map(c => `
+        <div class="exec-card exec-card-hover p-4 flex flex-col justify-between relative overflow-hidden ${c.highlightRisk ? 'border-rose-500/35' : ''}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">${c.title}</span>
+            <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background: ${c.accent}20; color: ${c.accent};">
+              <i data-lucide="${c.icon}" class="w-3.5 h-3.5"></i>
+            </div>
+          </div>
+          <div class="flex items-end justify-between gap-2 mt-2.5">
+            <div class="text-2xl font-extrabold font-mono-num tracking-tight">${c.value}</div>
+            ${c.spark}
+          </div>
+          <div class="text-[11px] mt-2 truncate" style="color: var(--text-secondary);" title="${c.sub}">${c.sub}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderYtdCallout() {
+      // Compute Jan-May YTD across 2003, 2004, 2005 respecting non-year filters
+      const base = ALL_ORDERS.filter(d => {
+        if (state.statuses.size > 0 && !state.statuses.has(d.status)) return false;
+        if (state.country !== "All" && d.country !== state.country) return false;
+        if (state.rep !== "All" && d.salesRep !== state.rep) return false;
+        if (state.excludeWhales && (d.customerNumber === 141 || d.customerNumber === 124)) return false;
+        return d.month <= 5;
+      });
+      const sumY = (yr) => base.filter(d => d.year === yr).reduce((s, d) => s + d.totalSales, 0);
+      const y03 = sumY(2003), y04 = sumY(2004), y05 = sumY(2005);
+      const g04 = y03 > 0 ? ((y04 - y03) / y03) * 100 : 0;
+      const g05 = y04 > 0 ? ((y05 - y04) / y04) * 100 : 0;
+
+      document.getElementById("ytdMetrics").innerHTML = `
+        <div class="px-3 py-1.5 rounded-lg" style="background: var(--pill-bg);">
+          <span class="text-[10px] uppercase block" style="color: var(--text-muted);">2003 Jan–May</span>
+          <span class="font-bold">${fmtCurrency(y03, true)}</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg" style="background: var(--pill-bg);">
+          <span class="text-[10px] uppercase block" style="color: var(--text-muted);">2004 Jan–May</span>
+          <span class="font-bold">${fmtCurrency(y04, true)}</span>
+          <span class="ml-1 text-[11px] ${g04 >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${g04 >= 0 ? '+' : ''}${g04.toFixed(1)}%</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/10">
+          <span class="text-[10px] uppercase block text-cyan-400">2005 Jan–May</span>
+          <span class="font-bold">${fmtCurrency(y05, true)}</span>
+          <span class="ml-1 text-[11px] ${g05 >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${g05 >= 0 ? '+' : ''}${g05.toFixed(1)}%</span>
+        </div>
+      `;
+    }
+
+    function renderTrajectoryChart() {
+      const ctx = document.getElementById("trajectoryChart").getContext("2d");
+      const tc = getThemeChartColors();
+
+      const buckets = {};
+      FILTERED_ORDERS.forEach(d => {
+        const key = state.granularity === "monthly" ? d.ym :
+                    state.granularity === "quarterly" ? d.quarter : String(d.year);
+        if (!buckets[key]) buckets[key] = { rev: 0, profit: 0, orders: 0 };
+        buckets[key].rev += d.totalSales;
+        buckets[key].profit += d.totalProfit;
+        buckets[key].orders += 1;
+      });
+
+      const labels = Object.keys(buckets).sort();
+      const revData = labels.map(k => +buckets[k].rev.toFixed(2));
+      const profData = labels.map(k => +buckets[k].profit.toFixed(2));
+      const margData = labels.map(k => buckets[k].rev > 0 ? +((buckets[k].profit / buckets[k].rev) * 100).toFixed(2) : 0);
+
+      if (charts.trajectory) charts.trajectory.destroy();
+      charts.trajectory = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Revenue",
+              data: revData,
+              backgroundColor: "rgba(99, 102, 241, 0.78)",
+              hoverBackgroundColor: "#6366F1",
+              borderRadius: 6,
+              order: 2,
+              yAxisID: "y"
+            },
+            {
+              label: "Gross Profit",
+              data: profData,
+              backgroundColor: "rgba(16, 185, 129, 0.82)",
+              hoverBackgroundColor: "#10B981",
+              borderRadius: 6,
+              order: 2,
+              yAxisID: "y"
+            },
+            {
+              label: "Gross Margin %",
+              type: "line",
+              data: margData,
+              borderColor: "#06B6D4",
+              backgroundColor: "rgba(6, 182, 212, 0.15)",
+              borderWidth: 2.5,
+              pointRadius: 3.5,
+              pointHoverRadius: 6,
+              pointBackgroundColor: "#06B6D4",
+              tension: 0.35,
+              order: 1,
+              yAxisID: "y1"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          onClick: (_, elements) => {
+            if (!elements.length) return;
+            const label = labels[elements[0].index];
+            if (state.granularity === "monthly") {
+              state.ymFilter = state.ymFilter === label ? null : label;
+              applyFilters();
+            } else if (state.granularity === "yearly") {
+              state.year = state.year === label ? "All" : label;
+              applyFilters();
+            }
+          },
+          plugins: {
+            legend: {
+              labels: { color: tc.tick, usePointStyle: true, boxWidth: 8, font: { size: 11, family: "Inter" } }
+            },
+            tooltip: {
+              backgroundColor: "rgba(15, 23, 42, 0.95)",
+              titleColor: "#F8FAFC",
+              bodyColor: "#E2E8F0",
+              borderColor: "rgba(99, 102, 241, 0.4)",
+              borderWidth: 1,
+              padding: 10,
+              callbacks: {
+                label: (c) => {
+                  if (c.dataset.yAxisID === "y1") return ` ${c.dataset.label}: ${c.parsed.y.toFixed(2)}%`;
+                  return ` ${c.dataset.label}: ${fmtCurrency(c.parsed.y)}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: tc.tick, font: { size: 10.5, family: "JetBrains Mono" } }
+            },
+            y: {
+              position: "left",
+              grid: { color: tc.grid },
+              ticks: { color: tc.tick, font: { size: 10.5 }, callback: v => fmtCurrency(v, true) }
+            },
+            y1: {
+              position: "right",
+              min: 32,
+              max: 48,
+              grid: { drawOnChartArea: false },
+              ticks: { color: "#06B6D4", font: { size: 10.5 }, callback: v => `${v}%` }
+            }
+          }
+        }
+      });
+    }
+
+    function renderStatusBridge() {
+      const ctx = document.getElementById("statusDonutChart").getContext("2d");
+      const totalRev = FILTERED_ORDERS.reduce((s, d) => s + d.totalSales, 0) || 1;
+      const map = {};
+      FILTERED_ORDERS.forEach(d => {
+        if (!map[d.status]) map[d.status] = { rev: 0, count: 0 };
+        map[d.status].rev += d.totalSales;
+        map[d.status].count += 1;
+      });
+
+      const entries = Object.entries(map).sort((a, b) => b[1].rev - a[1].rev);
+      const shippedRev = map["Shipped"] ? map["Shipped"].rev : 0;
+      document.getElementById("donutCenterPct").textContent = fmtPct((shippedRev / totalRev) * 100, 1);
+
+      if (charts.statusDonut) charts.statusDonut.destroy();
+      charts.statusDonut = new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          labels: entries.map(e => e[0]),
+          datasets: [{
+            data: entries.map(e => +e[1].rev.toFixed(2)),
+            backgroundColor: entries.map(e => (STATUS_COLORS[e[0]] || { hex: "#94A3B8" }).hex),
+            borderWidth: 0,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "72%",
+          onClick: (_, el) => {
+            if (!el.length) return;
+            const st = entries[el[0].index][0];
+            toggleStatusFilter(st);
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "rgba(15, 23, 42, 0.95)",
+              callbacks: {
+                label: c => ` ${c.label}: ${fmtCurrency(c.parsed)} (${fmtPct((c.parsed / totalRev) * 100)})`
+              }
+            }
+          }
+        }
+      });
+
+      // Horizontal Proportional Status Bars
+      document.getElementById("statusBridgeBars").innerHTML = entries.map(([st, info]) => {
+        const sc = STATUS_COLORS[st] || { hex: "#94A3B8", text: "#94A3B8" };
+        const pct = (info.rev / totalRev) * 100;
+        const activeRing = state.statuses.has(st) ? "ring-1 ring-indigo-400 rounded-lg px-2 py-1" : "px-1 py-0.5";
+        return `
+          <div data-status-bar="${st}" class="cursor-pointer hover:opacity-90 transition ${activeRing}">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-medium flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full" style="background:${sc.hex}"></span>${st}
+                <span class="text-[10px] font-mono-num" style="color: var(--text-muted);">(${info.count})</span>
+              </span>
+              <span class="font-mono-num font-semibold">${fmtCurrency(info.rev, true)} <span class="text-[10px] font-normal" style="color: var(--text-muted);">${pct.toFixed(1)}%</span></span>
+            </div>
+            <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--pill-bg);">
+              <div class="h-full rounded-full" style="width:${Math.max(pct, 1.5)}%; background:${sc.hex};"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll("[data-status-bar]").forEach(el => {
+        el.addEventListener("click", () => toggleStatusFilter(el.dataset.statusBar));
+      });
+    }
+
+    function toggleStatusFilter(st) {
+      if (state.statuses.has(st)) state.statuses.delete(st);
+      else state.statuses.add(st);
+      applyFilters();
+    }
+
+    function renderHeatmap() {
+      const years = [2003, 2004, 2005];
+      const grid = {};
+      years.forEach(y => {
+        grid[y] = {};
+        for (let m = 1; m <= 12; m++) grid[y][m] = { rev: 0, profit: 0, orders: 0 };
+      });
+
+      FILTERED_ORDERS.forEach(d => {
+        if (grid[d.year] && grid[d.year][d.month]) {
+          grid[d.year][d.month].rev += d.totalSales;
+          grid[d.year][d.month].profit += d.totalProfit;
+          grid[d.year][d.month].orders += 1;
+        }
+      });
+
+      // Compute max for color scaling
+      let maxVal = 1;
+      years.forEach(y => {
+        for (let m = 1; m <= 12; m++) {
+          const cell = grid[y][m];
+          const val = state.heatmapMetric === "revenue" ? cell.rev :
+                      state.heatmapMetric === "orders" ? cell.orders :
+                      (cell.rev > 0 ? (cell.profit / cell.rev) * 100 : 0);
+          if (val > maxVal) maxVal = val;
+        }
+      });
+
+      const cellColor = (val, hasData) => {
+        if (!hasData) return "background: var(--pill-bg); color: var(--text-muted);";
+        let ratio = state.heatmapMetric === "margin" ? Math.max(0, Math.min(1, (val - 34) / 10)) : (val / maxVal);
+        if (ratio > 0.72) return `background: rgba(6, 182, 212, ${0.38 + ratio * 0.45}); color: #FFFFFF; border-color: rgba(6, 182, 212, 0.55);`;
+        return `background: rgba(99, 102, 241, ${0.14 + ratio * 0.62}); color: ${ratio > 0.35 ? '#FFFFFF' : 'var(--text-primary)'}; border-color: rgba(99, 102, 241, ${0.15 + ratio * 0.35});`;
+      };
+
+      let html = `<div class="min-w-[820px]">
+        <div class="grid grid-cols-14 gap-1.5 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-center" style="grid-template-columns: 64px repeat(12, minmax(0, 1fr)) 92px; color: var(--text-muted);">
+          <div class="text-left pl-1">Year</div>
+          ${MONTHS.map(m => `<div>${m}</div>`).join("")}
+          <div class="text-right pr-2">Total</div>
+        </div>`;
+
+      years.forEach(y => {
+        let rowRev = 0, rowProf = 0, rowOrd = 0;
+        html += `<div class="grid gap-1.5 mb-1.5 items-center" style="grid-template-columns: 64px repeat(12, minmax(0, 1fr)) 92px;">
+          <div class="text-xs font-bold font-mono-num pl-1">${y}</div>`;
+
+        for (let m = 1; m <= 12; m++) {
+          const c = grid[y][m];
+          rowRev += c.rev; rowProf += c.profit; rowOrd += c.orders;
+          const isFuture2005 = (y === 2005 && m >= 6);
+          const ym = `${y}-${String(m).padStart(2, "0")}`;
+          const isSelected = state.ymFilter === ym;
+
+          if (isFuture2005 && c.orders === 0) {
+            html += `<div class="h-12 rounded-lg border border-dashed flex items-center justify-center text-[10px] opacity-45" style="border-color: var(--border-subtle); color: var(--text-muted);">No Data</div>`;
+          } else {
+            const marg = c.rev > 0 ? (c.profit / c.rev) * 100 : 0;
+            const val = state.heatmapMetric === "revenue" ? c.rev : state.heatmapMetric === "orders" ? c.orders : marg;
+            const label = c.orders === 0 ? "—" :
+                          state.heatmapMetric === "revenue" ? fmtCurrency(c.rev, true) :
+                          state.heatmapMetric === "orders" ? `${c.orders}` : `${marg.toFixed(1)}%`;
+
+            html += `<button type="button" data-ym="${ym}" data-rev="${c.rev}" data-prof="${c.profit}" data-ord="${c.orders}" data-marg="${marg.toFixed(2)}"
+              class="heat-cell ${isSelected ? 'selected' : ''} h-12 rounded-lg border flex flex-col items-center justify-center cursor-pointer font-mono-num text-[11px] font-semibold"
+              style="${cellColor(val, c.orders > 0)}">
+              <span>${label}</span>
+            </button>`;
+          }
+        }
+
+        const rowMarg = rowRev > 0 ? (rowProf / rowRev) * 100 : 0;
+        const rowLabel = state.heatmapMetric === "revenue" ? fmtCurrency(rowRev, true) :
+                         state.heatmapMetric === "orders" ? `${rowOrd} ord` : `${rowMarg.toFixed(1)}%`;
+        html += `<div class="text-right pr-2 text-xs font-bold font-mono-num text-indigo-400">${rowLabel}</div></div>`;
+      });
+
+      html += `</div>`;
+      const container = document.getElementById("heatmapContainer");
+      container.innerHTML = html;
+
+      container.querySelectorAll("button[data-ym]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const ym = btn.dataset.ym;
+          state.ymFilter = state.ymFilter === ym ? null : ym;
+          applyFilters();
+        });
+        btn.addEventListener("mouseenter", (e) => {
+          showTooltip(e, `
+            <div class="font-bold text-cyan-400 mb-1">${btn.dataset.ym}</div>
+            <div class="space-y-0.5 font-mono-num text-[11px]">
+              <div>Revenue: <span class="text-white font-semibold">${fmtCurrency(Number(btn.dataset.rev))}</span></div>
+              <div>Profit: <span class="text-emerald-400 font-semibold">${fmtCurrency(Number(btn.dataset.prof))}</span></div>
+              <div>Margin: <span class="text-indigo-300 font-semibold">${btn.dataset.marg}%</span></div>
+              <div>Orders: <span class="text-white">${btn.dataset.ord}</span></div>
+            </div>
+            <div class="text-[10px] text-slate-400 mt-1.5">Click to filter dashboard to this month</div>
+          `);
+        });
+        btn.addEventListener("mousemove", moveTooltip);
+        btn.addEventListener("mouseleave", hideTooltip);
+      });
+    }
+
+    function renderInsights() {
+      const totalRev = FILTERED_ORDERS.reduce((s, d) => s + d.totalSales, 0) || 1;
+      const holdDisp = FILTERED_ORDERS.filter(d => d.status === "On Hold" || d.status === "Disputed");
+      const holdDispRev = holdDisp.reduce((s, d) => s + d.totalSales, 0);
+
+      // Whale share
+      const whaleRev = FILTERED_ORDERS.filter(d => d.customerNumber === 141 || d.customerNumber === 124).reduce((s, d) => s + d.totalSales, 0);
+      const whalePct = (whaleRev / totalRev) * 100;
+
+      // Peak month
+      const mRev = {};
+      FILTERED_ORDERS.forEach(d => { mRev[d.month] = (mRev[d.month] || 0) + d.totalSales; });
+      const peakM = Object.entries(mRev).sort((a, b) => b[1] - a[1])[0];
+      const peakMonthName = peakM ? MONTHS[Number(peakM[0]) - 1] : "Nov";
+      const peakMonthPct = peakM ? (peakM[1] / totalRev) * 100 : 0;
+
+      // Low margin orders (< 36%)
+      const lowMarginOrders = FILTERED_ORDERS.filter(d => d.marginPct < 36);
+      const lowMarginRev = lowMarginOrders.reduce((s, d) => s + d.totalSales, 0);
+
+      const cards = [
+        {
+          badge: "Cash Rescue",
+          color: "#F43F5E",
+          icon: "shield-alert",
+          title: holdDisp.length > 0 ? `${fmtCurrency(holdDispRev, true)} Recoverable Now` : "Zero Hold/Disputed Exposure",
+          body: holdDisp.length > 0
+            ? `${holdDisp.length} active On Hold & Disputed orders represent immediate cash recovery opportunities. Escalate resolution in Risk Queue.`
+            : `No On Hold or Disputed orders in this slice. Fulfillment pipeline is clean.`
+        },
+        {
+          badge: "Concentration Risk",
+          color: "#F59E0B",
+          icon: "alert-triangle",
+          title: state.excludeWhales ? "Whale Stress-Test Active" : `Top 2 Accounts = ${whalePct.toFixed(1)}% Share`,
+          body: state.excludeWhales
+            ? `Viewing core business excluding #141 & #124. Use this baseline to plan mid-market expansion.`
+            : `Customers #141 & #124 drive ${fmtCurrency(whaleRev, true)} of filtered sales. Implement executive retention SLAs & diversify mid-tier accounts.`
+        },
+        {
+          badge: "Seasonality Prep",
+          color: "#06B6D4",
+          icon: "calendar-clock",
+          title: `${peakMonthName} Peaks at ${peakMonthPct.toFixed(1)}% of Sales`,
+          body: `Demand spikes sharply in ${peakMonthName}. Pre-stage inventory and logistics capacity 60 days prior to protect fulfillment SLA.`
+        },
+        {
+          badge: "Margin Optimization",
+          color: "#10B981",
+          icon: "sliders",
+          title: `${lowMarginOrders.length} Orders Below 36% Margin`,
+          body: `${fmtCurrency(lowMarginRev, true)} in revenue is below the 36% floor. Audit discounting authority on these orders to lift gross margin.`
+        }
+      ];
+
+      document.getElementById("insightsGrid").innerHTML = cards.map(c => `
+        <div class="exec-card p-4 border-t-2" style="border-top-color: ${c.color};">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full" style="background:${c.color}20; color:${c.color};">${c.badge}</span>
+            <i data-lucide="${c.icon}" class="w-4 h-4" style="color:${c.color};"></i>
+          </div>
+          <h3 class="text-xs font-bold mb-1">${c.title}</h3>
+          <p class="text-[11.5px] leading-relaxed" style="color: var(--text-secondary);">${c.body}</p>
+        </div>
+      `).join("");
+    }
+
+    /********************************************************************
+     * 8. TAB 2: GLOBAL MARKETS & GEOGRAPHY RENDERERS
+     ********************************************************************/
+    function aggregateByCountry() {
+      const map = {};
+      FILTERED_ORDERS.forEach(d => {
+        if (!map[d.country]) map[d.country] = { country: d.country, rev: 0, profit: 0, orders: 0, custs: new Set(), reps: {} };
+        const m = map[d.country];
+        m.rev += d.totalSales;
+        m.profit += d.totalProfit;
+        m.orders += 1;
+        m.custs.add(d.customerNumber);
+        m.reps[d.salesRep] = (m.reps[d.salesRep] || 0) + d.totalSales;
+      });
+      return Object.values(map).map(m => {
+        const topRep = Object.entries(m.reps).sort((a, b) => b[1] - a[1])[0]?.[0] || "—";
+        return {
+          country: m.country,
+          rev: m.rev,
+          profit: m.profit,
+          margin: m.rev > 0 ? (m.profit / m.rev) * 100 : 0,
+          orders: m.orders,
+          aov: m.orders > 0 ? m.rev / m.orders : 0,
+          customers: m.custs.size,
+          topRep
+        };
+      }).sort((a, b) => b.rev - a.rev);
+    }
+
+    function renderWorldMap() {
+      const data = aggregateByCountry();
+      const maxRev = data[0]?.rev || 1;
+      const W = 960, H = 500;
+      const proj = (lat, lon) => [((lon + 180) / 360) * W, ((90 - lat) / 180) * H];
+
+      // Clean stylized continental silhouettes (self-contained, zero external fetches)
+      const continents = [
+        // North America
+        "M 60,75 L 185,55 L 285,80 L 315,135 L 260,185 L 220,215 L 195,245 L 165,220 L 145,175 L 95,140 Z",
+        // South America
+        "M 235,255 L 305,270 L 345,330 L 310,415 L 270,455 L 250,410 L 235,330 Z",
+        // Europe
+        "M 435,85 L 520,65 L 565,95 L 555,155 L 495,165 L 455,155 L 435,125 Z",
+        // Africa
+        "M 445,180 L 545,180 L 595,245 L 565,365 L 515,405 L 475,355 L 460,275 L 430,235 Z",
+        // Asia
+        "M 560,70 L 760,65 L 865,110 L 845,195 L 775,245 L 705,240 L 650,215 L 595,185 L 560,145 Z",
+        // Australia & NZ
+        "M 760,325 L 855,320 L 875,385 L 815,410 L 755,380 Z",
+        "M 895,395 L 920,410 L 905,435 L 885,420 Z"
+      ];
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-full block">
+        <defs>
+          <pattern id="mapGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+            <path d="M 48 0 L 0 0 0 48" fill="none" stroke="rgba(148,163,184,0.07)" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="${W}" height="${H}" fill="url(#mapGrid)" />
+        <g fill="var(--map-land)" stroke="var(--map-stroke)" stroke-width="1.2" stroke-linejoin="round">
+          ${continents.map(d => `<path d="${d}" />`).join("")}
+        </g>`;
+
+      data.forEach(item => {
+        const coords = COUNTRY_COORDS[item.country];
+        if (!coords) return;
+        const [x, y] = proj(coords[0], coords[1]);
+        const r = 6 + Math.sqrt(item.rev / maxRev) * 24;
+        const col = getMarginColor(item.margin);
+        const isSel = state.country === item.country;
+
+        svg += `<g class="map-bubble cursor-pointer" data-country="${item.country}"
+          data-rev="${item.rev}" data-prof="${item.profit}" data-marg="${item.margin.toFixed(2)}"
+          data-ord="${item.orders}" data-cust="${item.customers}" data-rep="${item.topRep}">
+          <circle cx="${x}" cy="${y}" r="${r}" fill="${col}" opacity="0.22" class="map-pulse" />
+          <circle cx="${x}" cy="${y}" r="${r}" fill="${col}" fill-opacity="0.72" stroke="${isSel ? '#FFFFFF' : col}" stroke-width="${isSel ? 2.8 : 1.5}" />
+          ${r >= 13 ? `<text x="${x}" y="${y + 3}" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="700" font-family="Inter">${item.country.slice(0, 3).toUpperCase()}</text>` : ""}
+        </g>`;
+      });
+
+      svg += `</svg>`;
+      const container = document.getElementById("worldMapContainer");
+      container.innerHTML = svg;
+
+      container.querySelectorAll(".map-bubble").forEach(el => {
+        el.addEventListener("click", () => {
+          const c = el.dataset.country;
+          state.country = state.country === c ? "All" : c;
+          applyFilters();
+        });
+        el.addEventListener("mouseenter", (e) => {
+          showTooltip(e, `
+            <div class="font-bold text-sm text-white mb-1">${el.dataset.country}</div>
+            <div class="space-y-0.5 font-mono-num text-[11px]">
+              <div>Revenue: <span class="text-indigo-300 font-semibold">${fmtCurrency(Number(el.dataset.rev))}</span></div>
+              <div>Profit: <span class="text-emerald-400 font-semibold">${fmtCurrency(Number(el.dataset.prof))}</span></div>
+              <div>Margin: <span class="text-cyan-300 font-semibold">${el.dataset.marg}%</span></div>
+              <div>Orders: <span class="text-white">${el.dataset.ord}</span> · Customers: <span class="text-white">${el.dataset.cust}</span></div>
+              <div>Top Rep: <span class="text-amber-300">${el.dataset.rep}</span></div>
+            </div>
+            <div class="text-[10px] text-slate-400 mt-1.5">Click bubble to filter dashboard</div>
+          `);
+        });
+        el.addEventListener("mousemove", moveTooltip);
+        el.addEventListener("mouseleave", hideTooltip);
+      });
+    }
+
+    function renderTreemap() {
+      const data = aggregateByCountry();
+      const totalRev = data.reduce((s, d) => s + d.rev, 0) || 1;
+      const container = document.getElementById("treemapContainer");
+
+      // Simple slice-and-dice / binary partition treemap layout in % coordinates
+      function layoutRects(items, x, y, w, h) {
+        if (items.length === 0) return [];
+        if (items.length === 1) return [{ ...items[0], x, y, w, h }];
+        const sum = items.reduce((s, d) => s + d.rev, 0);
+        let acc = 0, splitIdx = 1;
+        for (let i = 0; i < items.length; i++) {
+          acc += items[i].rev;
+          if (acc >= sum / 2) { splitIdx = Math.max(1, i + 1); break; }
+        }
+        if (splitIdx >= items.length) splitIdx = items.length - 1;
+        const left = items.slice(0, splitIdx);
+        const right = items.slice(splitIdx);
+        const leftRatio = left.reduce((s, d) => s + d.rev, 0) / sum;
+
+        if (w >= h) {
+          const lw = w * leftRatio;
+          return [...layoutRects(left, x, y, lw, h), ...layoutRects(right, x + lw, y, w - lw, h)];
+        } else {
+          const lh = h * leftRatio;
+          return [...layoutRects(left, x, y, w, lh), ...layoutRects(right, x, y + lh, w, h - lh)];
+        }
+      }
+
+      const rects = layoutRects(data, 0, 0, 100, 100);
+      container.innerHTML = rects.map(r => {
+        const col = getMarginColor(r.margin);
+        const share = (r.rev / totalRev) * 100;
+        const showText = r.w > 11 && r.h > 11;
+        const isSel = state.country === r.country;
+        return `
+          <div class="treemap-tile absolute p-2 cursor-pointer flex flex-col justify-between rounded-lg"
+            data-country="${r.country}" data-rev="${r.rev}" data-marg="${r.margin.toFixed(2)}" data-share="${share.toFixed(1)}"
+            style="left:calc(${r.x}% + 2px); top:calc(${r.y}% + 2px); width:calc(${r.w}% - 4px); height:calc(${r.h}% - 4px);
+              background: linear-gradient(135deg, ${col}CC, ${col}88);
+              border: ${isSel ? '2px solid #FFFFFF' : '1px solid rgba(255,255,255,0.18)'};">
+            ${showText ? `
+              <div class="text-[11px] font-bold text-white truncate">${r.country}</div>
+              <div class="font-mono-num text-[10px] text-white/90 truncate">${fmtCurrency(r.rev, true)} · ${share.toFixed(1)}%</div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".treemap-tile").forEach(el => {
+        el.addEventListener("click", () => {
+          const c = el.dataset.country;
+          state.country = state.country === c ? "All" : c;
+          applyFilters();
+        });
+        el.addEventListener("mouseenter", (e) => {
+          showTooltip(e, `
+            <div class="font-bold text-white">${el.dataset.country}</div>
+            <div class="font-mono-num text-[11px] mt-0.5">
+              Revenue: <span class="text-indigo-300">${fmtCurrency(Number(el.dataset.rev))}</span> (${el.dataset.share}%)<br/>
+              Gross Margin: <span class="text-emerald-400">${el.dataset.marg}%</span>
+            </div>
+          `);
+        });
+        el.addEventListener("mousemove", moveTooltip);
+        el.addEventListener("mouseleave", hideTooltip);
+      });
+    }
+
+    function renderCountryScorecard() {
+      const data = aggregateByCountry();
+      const totalRev = data.reduce((s, d) => s + d.rev, 0) || 1;
+      document.getElementById("countryCountLabel").textContent = `${data.length} Active Markets`;
+
+      document.getElementById("countryScorecardBody").innerHTML = data.map((c, idx) => {
+        const share = (c.rev / totalRev) * 100;
+        return `
+          <tr data-country-row="${c.country}" class="hover:bg-indigo-500/10 cursor-pointer transition">
+            <td class="py-2.5 px-3 font-mono-num" style="color: var(--text-muted);">#${idx + 1}</td>
+            <td class="py-2.5 px-3 font-semibold">${c.country}</td>
+            <td class="py-2.5 px-3">
+              <div class="flex items-center justify-between font-mono-num text-[11px] mb-1">
+                <span class="font-semibold">${fmtCurrency(c.rev, true)}</span>
+                <span style="color: var(--text-muted);">${share.toFixed(1)}%</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--pill-bg);">
+                <div class="h-full rounded-full bg-indigo-500" style="width:${Math.max(share, 2)}%;"></div>
+              </div>
+            </td>
+            <td class="py-2.5 px-3 text-right font-mono-num text-emerald-400">${fmtCurrency(c.profit, true)}</td>
+            <td class="py-2.5 px-3 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-mono-num border ${getMarginBadgeClass(c.margin)}">${c.margin.toFixed(1)}%</span>
+            </td>
+            <td class="py-2.5 px-3 text-right font-mono-num">${c.orders}</td>
+            <td class="py-2.5 px-3 text-right font-mono-num">${fmtCurrency(c.aov)}</td>
+            <td class="py-2.5 px-3 text-right font-mono-num">${c.customers}</td>
+            <td class="py-2.5 px-3 text-right text-[11px]" style="color: var(--text-secondary);">${c.topRep}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.querySelectorAll("[data-country-row]").forEach(row => {
+        row.addEventListener("click", () => {
+          const c = row.dataset.countryRow;
+          state.country = state.country === c ? "All" : c;
+          applyFilters();
+        });
+      });
+    }
+
+    /********************************************************************
+     * 9. TAB 3: SALES TEAM & CUSTOMER CONCENTRATION RENDERERS
+     ********************************************************************/
+    function renderRepMatrixAndLeaderboard() {
+      const map = {};
+      FILTERED_ORDERS.forEach(d => {
+        if (!map[d.salesRep]) map[d.salesRep] = { rep: d.salesRep, rev: 0, profit: 0, orders: 0, custs: new Set(), risk: 0 };
+        const m = map[d.salesRep];
+        m.rev += d.totalSales;
+        m.profit += d.totalProfit;
+        m.orders += 1;
+        m.custs.add(d.customerNumber);
+        if (RISK_STATUSES.has(d.status)) m.risk += d.totalSales;
+      });
+
+      const reps = Object.values(map).map(m => ({
+        ...m,
+        margin: m.rev > 0 ? (m.profit / m.rev) * 100 : 0,
+        aov: m.orders > 0 ? m.rev / m.orders : 0,
+        customers: m.custs.size
+      })).sort((a, b) => b.rev - a.rev);
+
+      const avgSales = reps.reduce((s, r) => s + r.rev, 0) / (reps.length || 1);
+      const avgMargin = reps.reduce((s, r) => s + r.margin, 0) / (reps.length || 1);
+      const maxOrders = Math.max(...reps.map(r => r.orders), 1);
+
+      const tc = getThemeChartColors();
+      const ctx = document.getElementById("repMatrixChart").getContext("2d");
+
+      // Custom Quadrant Plugin
+      const quadrantPlugin = {
+        id: "quadrantPlugin",
+        afterDraw(chart) {
+          const { ctx, chartArea: { left, right, top, bottom }, scales: { x, y } } = chart;
+          const xAvg = x.getPixelForValue(avgSales);
+          const yAvg = y.getPixelForValue(avgMargin);
+
+          ctx.save();
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+          ctx.setLineDash([5, 5]);
+          ctx.lineWidth = 1.2;
+
+          if (xAvg >= left && xAvg <= right) {
+            ctx.beginPath(); ctx.moveTo(xAvg, top); ctx.lineTo(xAvg, bottom); ctx.stroke();
+          }
+          if (yAvg >= top && yAvg <= bottom) {
+            ctx.beginPath(); ctx.moveTo(left, yAvg); ctx.lineTo(right, yAvg); ctx.stroke();
+          }
+
+          ctx.setLineDash([]);
+          ctx.font = "600 10px Inter, sans-serif";
+          ctx.fillStyle = "rgba(16, 185, 129, 0.85)";
+          ctx.textAlign = "right";
+          ctx.fillText("★ STAR PERFORMERS", right - 8, top + 14);
+
+          ctx.fillStyle = "rgba(6, 182, 212, 0.85)";
+          ctx.textAlign = "left";
+          ctx.fillText("MARGIN SPECIALISTS", left + 8, top + 14);
+
+          ctx.fillStyle = "rgba(99, 102, 241, 0.85)";
+          ctx.textAlign = "right";
+          ctx.fillText("HIGH-VOLUME DRIVERS", right - 8, bottom - 8);
+
+          ctx.fillStyle = "rgba(245, 158, 11, 0.85)";
+          ctx.textAlign = "left";
+          ctx.fillText("COACHING OPPORTUNITY", left + 8, bottom - 8);
+          ctx.restore();
+        }
+      };
+
+      if (charts.repMatrix) charts.repMatrix.destroy();
+      charts.repMatrix = new Chart(ctx, {
+        type: "bubble",
+        data: {
+          datasets: [{
+            label: "Sales Reps",
+            data: reps.map(r => ({
+              x: +r.rev.toFixed(0),
+              y: +r.margin.toFixed(2),
+              r: 6 + (r.orders / maxOrders) * 16,
+              meta: r
+            })),
+            backgroundColor: reps.map(r => {
+              if (r.rev >= avgSales && r.margin >= avgMargin) return "rgba(16, 185, 129, 0.72)";
+              if (r.rev < avgSales && r.margin >= avgMargin) return "rgba(6, 182, 212, 0.72)";
+              if (r.rev >= avgSales && r.margin < avgMargin) return "rgba(99, 102, 241, 0.72)";
+              return "rgba(245, 158, 11, 0.72)";
+            }),
+            borderColor: "#FFFFFF",
+            borderWidth: 1.2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, el) => {
+            if (!el.length) return;
+            const repName = reps[el[0].index].rep;
+            state.rep = state.rep === repName ? "All" : repName;
+            applyFilters();
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "rgba(15, 23, 42, 0.95)",
+              callbacks: {
+                label: (c) => {
+                  const m = c.raw.meta;
+                  return [
+                    ` ${m.rep}`,
+                    ` Sales: ${fmtCurrency(m.rev)} | Profit: ${fmtCurrency(m.profit)}`,
+                    ` Margin: ${m.margin.toFixed(2)}% | Orders: ${m.orders} | Cust: ${m.customers}`
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: "Total Sales ($)", color: tc.tick, font: { size: 11 } },
+              grid: { color: tc.grid },
+              ticks: { color: tc.tick, callback: v => fmtCurrency(v, true) }
+            },
+            y: {
+              title: { display: true, text: "Gross Margin %", color: tc.tick, font: { size: 11 } },
+              grid: { color: tc.grid },
+              ticks: { color: tc.tick, callback: v => `${v}%` }
+            }
+          }
+        },
+        plugins: [quadrantPlugin]
+      });
+
+      // Rep Leaderboard Table
+      document.getElementById("repLeaderboardBody").innerHTML = reps.map(r => `
+        <tr data-rep-row="${r.rep}" class="hover:bg-indigo-500/10 cursor-pointer transition ${state.rep === r.rep ? 'bg-indigo-500/15' : ''}">
+          <td class="py-2 px-2">
+            <div class="font-semibold">${r.rep}</div>
+            <div class="text-[10px]" style="color: var(--text-muted);">${r.orders} ord · ${r.customers} cust</div>
+          </td>
+          <td class="py-2 px-2 text-right font-mono-num font-semibold">${fmtCurrency(r.rev, true)}</td>
+          <td class="py-2 px-2 text-center">
+            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono-num border ${getMarginBadgeClass(r.margin)}">${r.margin.toFixed(1)}%</span>
+          </td>
+          <td class="py-2 px-2 text-right font-mono-num">${fmtCurrency(r.aov, true)}</td>
+          <td class="py-2 px-2 text-right font-mono-num ${r.risk > 0 ? 'text-rose-400' : 'text-emerald-400'}">${r.risk > 0 ? fmtCurrency(r.risk, true) : "—"}</td>
+        </tr>
+      `).join("");
+
+      document.querySelectorAll("[data-rep-row]").forEach(row => {
+        row.addEventListener("click", () => {
+          const r = row.dataset.repRow;
+          state.rep = state.rep === r ? "All" : r;
+          applyFilters();
+        });
+      });
+    }
+
+    function renderParetoChart() {
+      const custMap = {};
+      FILTERED_ORDERS.forEach(d => {
+        custMap[d.customerNumber] = (custMap[d.customerNumber] || 0) + d.totalSales;
+      });
+      const ranked = Object.entries(custMap).sort((a, b) => b[1] - a[1]);
+      const totalRev = ranked.reduce((s, d) => s + d[1], 0) || 1;
+
+      const top2Share = ranked.slice(0, 2).reduce((s, d) => s + d[1], 0) / totalRev * 100;
+      const top20Count = Math.max(1, Math.ceil(ranked.length * 0.2));
+      const top20Share = ranked.slice(0, top20Count).reduce((s, d) => s + d[1], 0) / totalRev * 100;
+
+      document.getElementById("paretoCallouts").innerHTML = `
+        <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">Top 2: ${top2Share.toFixed(1)}%</span>
+        <span class="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">Top 20% (${top20Count}): ${top20Share.toFixed(1)}%</span>
+      `;
+
+      // Display top 30 customers for crisp visual clarity while preserving exact cumulative curve
+      const slice = ranked.slice(0, 30);
+      let running = 0;
+      const cumPct = slice.map(d => {
+        running += d[1];
+        return +((running / totalRev) * 100).toFixed(1);
+      });
+
+      const tc = getThemeChartColors();
+      const ctx = document.getElementById("paretoChart").getContext("2d");
+      if (charts.pareto) charts.pareto.destroy();
+      charts.pareto = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: slice.map(d => `#${d[0]}`),
+          datasets: [
+            {
+              label: "Customer Revenue",
+              data: slice.map(d => +d[1].toFixed(0)),
+              backgroundColor: slice.map((d, i) => i < 2 ? "rgba(245, 158, 11, 0.85)" : "rgba(99, 102, 241, 0.72)"),
+              borderRadius: 4,
+              yAxisID: "y"
+            },
+            {
+              label: "Cumulative Share %",
+              type: "line",
+              data: cumPct,
+              borderColor: "#06B6D4",
+              borderWidth: 2,
+              pointRadius: 2,
+              tension: 0.3,
+              yAxisID: "y1"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { labels: { color: tc.tick, boxWidth: 8, font: { size: 11 } } },
+            tooltip: {
+              backgroundColor: "rgba(15, 23, 42, 0.95)",
+              callbacks: {
+                label: c => c.dataset.yAxisID === "y1" ? ` Cumulative: ${c.parsed.y}%` : ` Revenue: ${fmtCurrency(c.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: tc.tick, font: { size: 9.5, family: "JetBrains Mono" } } },
+            y: { grid: { color: tc.grid }, ticks: { color: tc.tick, callback: v => fmtCurrency(v, true) } },
+            y1: { position: "right", min: 0, max: 100, grid: { drawOnChartArea: false }, ticks: { color: "#06B6D4", callback: v => `${v}%` } }
+          }
+        }
+      });
+    }
+
+    function renderMarginHistogram() {
+      const bins = [
+        { label: "<30%", min: -Infinity, max: 30, count: 0, low: true },
+        { label: "30–34%", min: 30, max: 34, count: 0, low: true },
+        { label: "34–37%", min: 34, max: 37, count: 0, low: true },
+        { label: "37–39%", min: 37, max: 39, count: 0, low: false },
+        { label: "39–41%", min: 39, max: 41, count: 0, low: false },
+        { label: "41–44%", min: 41, max: 44, count: 0, low: false },
+        { label: "44–47%", min: 44, max: 47, count: 0, low: false },
+        { label: "47%+", min: 47, max: Infinity, count: 0, low: false }
+      ];
+
+      const sortedM = FILTERED_ORDERS.map(d => d.marginPct).sort((a, b) => a - b);
+      const mid = Math.floor(sortedM.length / 2);
+      const median = sortedM.length % 2 !== 0 ? sortedM[mid] : (sortedM[mid - 1] + sortedM[mid]) / 2;
+      document.getElementById("marginMedianBadge").textContent = `Median: ${median.toFixed(1)}%`;
+
+      FILTERED_ORDERS.forEach(d => {
+        const b = bins.find(bin => d.marginPct >= bin.min && d.marginPct < bin.max);
+        if (b) b.count++;
+      });
+
+      const tc = getThemeChartColors();
+      const ctx = document.getElementById("marginHistChart").getContext("2d");
+      if (charts.marginHist) charts.marginHist.destroy();
+      charts.marginHist = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: bins.map(b => b.label),
+          datasets: [{
+            label: "Orders",
+            data: bins.map(b => b.count),
+            backgroundColor: bins.map(b => b.low ? "rgba(244, 63, 94, 0.78)" : "rgba(16, 185, 129, 0.78)"),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { backgroundColor: "rgba(15, 23, 42, 0.95)" }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: tc.tick, font: { size: 10.5 } } },
+            y: { grid: { color: tc.grid }, ticks: { color: tc.tick, precision: 0 } }
+          }
+        }
+      });
+    }
+
+    /********************************************************************
+     * 10. TAB 4: RISK QUEUE & ORDER LEDGER RENDERERS
+     ********************************************************************/
+    function renderRiskQueue() {
+      const queue = FILTERED_ORDERS
+        .filter(d => ["Disputed", "On Hold", "In Process"].includes(d.status))
+        .sort((a, b) => b.totalSales - a.totalSales);
+
+      const totalExp = queue.reduce((s, d) => s + d.totalSales, 0);
+      document.getElementById("riskQueueSummary").textContent = `${queue.length} Orders · ${fmtCurrency(totalExp)} Exposure`;
+
+      const grid = document.getElementById("riskCardsGrid");
+      if (queue.length === 0) {
+        grid.innerHTML = `<div class="exec-card p-6 col-span-full text-center text-xs" style="color: var(--text-secondary);">
+          No Disputed, On Hold, or In Process orders in the current filter view.
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = queue.map(o => {
+        const sc = STATUS_COLORS[o.status] || { hex: "#94A3B8", bg: "rgba(148,163,184,0.15)", text: "#94A3B8" };
+        return `
+          <div class="exec-card p-4 border-l-4 flex flex-col justify-between gap-2.5" style="border-left-color: ${sc.hex};">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="font-mono-num font-bold text-sm">#${o.orderNumber}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold" style="background:${sc.bg}; color:${sc.text};">${o.status}</span>
+              </div>
+              <span class="font-mono-num text-xs" style="color: var(--text-muted);">${o.orderDate}</span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <div class="text-lg font-extrabold font-mono-num">${fmtCurrencyExact(o.totalSales)}</div>
+              <span class="text-[11px] font-mono-num px-2 py-0.5 rounded-full border ${getMarginBadgeClass(o.marginPct)}">${o.marginPct.toFixed(1)}% Margin</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between text-[11px] pt-2 border-t" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+              <span>Cust <strong class="font-mono-num" style="color:var(--text-primary);">#${o.customerNumber}</strong> · ${o.country}</span>
+              <span>Rep: <strong style="color:var(--text-primary);">${o.salesRep}</strong></span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderLedgerTable() {
+      const q = state.ledgerSearch.trim().toLowerCase();
+      let rows = FILTERED_ORDERS.filter(d => {
+        if (!q) return true;
+        return String(d.orderNumber).includes(q) ||
+               String(d.customerNumber).includes(q) ||
+               d.country.toLowerCase().includes(q) ||
+               d.salesRep.toLowerCase().includes(q) ||
+               d.status.toLowerCase().includes(q) ||
+               d.orderDate.includes(q);
+      });
+
+      // Sort
+      const col = state.ledgerSortCol;
+      const dir = state.ledgerSortDir === "asc" ? 1 : -1;
+      rows.sort((a, b) => {
+        const va = a[col], vb = b[col];
+        if (typeof va === "number") return (va - vb) * dir;
+        return String(va).localeCompare(String(vb)) * dir;
+      });
+
+      const total = rows.length;
+      const totalPages = Math.max(1, Math.ceil(total / state.ledgerPageSize));
+      if (state.ledgerPage > totalPages) state.ledgerPage = totalPages;
+      const start = (state.ledgerPage - 1) * state.ledgerPageSize;
+      const pageRows = rows.slice(start, start + state.ledgerPageSize);
+
+      document.getElementById("ledgerCountText").textContent = `Showing ${total} matching orders`;
+      document.getElementById("paginationInfo").textContent = total === 0 ? "0 results" : `Showing ${start + 1}–${Math.min(start + state.ledgerPageSize, total)} of ${total}`;
+      document.getElementById("pageIndicator").textContent = `${state.ledgerPage} / ${totalPages}`;
+      document.getElementById("btnPrevPage").disabled = state.ledgerPage <= 1;
+      document.getElementById("btnNextPage").disabled = state.ledgerPage >= totalPages;
+
+      document.getElementById("ledgerTableBody").innerHTML = pageRows.map(o => {
+        const sc = STATUS_COLORS[o.status] || { bg: "rgba(148,163,184,0.15)", text: "#94A3B8" };
+        return `
+          <tr class="hover:bg-indigo-500/5 transition">
+            <td class="py-2.5 px-3 font-mono-num font-semibold">${o.orderNumber}</td>
+            <td class="py-2.5 px-3 font-mono-num" style="color: var(--text-secondary);">${o.orderDate}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold" style="background:${sc.bg}; color:${sc.text};">${o.status}</span></td>
+            <td class="py-2.5 px-3 font-mono-num">#${o.customerNumber}</td>
+            <td class="py-2.5 px-3">${o.country}</td>
+            <td class="py-2.5 px-3" style="color: var(--text-secondary);">${o.salesRep}</td>
+            <td class="py-2.5 px-3 text-right font-mono-num font-semibold">${fmtCurrencyExact(o.totalSales)}</td>
+            <td class="py-2.5 px-3 text-right font-mono-num" style="color: var(--text-secondary);">${fmtCurrencyExact(o.totalCost)}</td>
+            <td class="py-2.5 px-3 text-right font-mono-num text-emerald-400 font-semibold">${fmtCurrencyExact(o.totalProfit)}</td>
+            <td class="py-2.5 px-3 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono-num border ${getMarginBadgeClass(o.marginPct)}">${o.marginPct.toFixed(1)}%</span>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    /********************************************************************
+     * 11. CSV EXPORT & EVENT LISTENERS
+     ********************************************************************/
+    function exportFilteredCsv() {
+      const headers = ["orderNumber","orderDate","status","customerNumber","country","salesRepEmployeeNumber","salesRep","totalSales","totalCost","totalProfit","marginPct"];
+      const lines = [headers.join(",")];
+      FILTERED_ORDERS.forEach(d => {
+        lines.push([
+          d.orderNumber, d.orderDate, `"${d.status}"`, d.customerNumber, `"${d.country}"`,
+          d.salesRepEmployeeNumber, `"${d.salesRep}"`, d.totalSales.toFixed(2),
+          d.totalCost.toFixed(2), d.totalProfit.toFixed(2), d.marginPct.toFixed(2)
+        ].join(","));
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `classicmodels_filtered_${FILTERED_ORDERS.length}_orders.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${FILTERED_ORDERS.length} filtered orders to CSV.`);
+    }
+
+    function bindEvents() {
+      // Theme Toggle
+      document.getElementById("btnThemeToggle").addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", state.theme);
+        document.getElementById("themeLabel").textContent = state.theme === "dark" ? "Light" : "Dark";
+        document.getElementById("themeIcon").setAttribute("data-lucide", state.theme === "dark" ? "sun" : "moon");
+        renderAll();
+      });
+
+      // Hygiene Pill Tooltip
+      const hp = document.getElementById("hygienePill");
+      hp.addEventListener("mouseenter", (e) => {
+        showTooltip(e, `<div class="font-bold text-emerald-400 mb-1">Automated Data Hygiene</div>
+          <div class="text-[11px] leading-relaxed">In the raw CSV, 5 Norway orders contained trailing whitespace (<code>"Norway  "</code>). They were automatically trimmed &amp; merged into <strong>Norway</strong> to prevent split-market distortion across 21 countries.</div>`);
+      });
+      hp.addEventListener("mousemove", moveTooltip);
+      hp.addEventListener("mouseleave", hideTooltip);
+
+      // CSV Upload
+      document.getElementById("btnUploadCsv").addEventListener("click", () => document.getElementById("csvFileInput").click());
+      document.getElementById("csvFileInput").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const { parsed, trimmedCount } = parseUploadedCsv(ev.target.result);
+            if (!parsed.length) throw new Error("No valid order rows found.");
+            ALL_ORDERS = parsed;
+            const markets = new Set(parsed.map(d => d.country)).size;
+            document.getElementById("datasetBadge").textContent = `${parsed.length} Orders · Custom CSV`;
+            document.getElementById("hygieneText").textContent = `Auto-Cleaned: ${trimmedCount} whitespace records trimmed → ${markets} markets`;
+            populateFilterControls();
+            resetAllFilters();
+            showToast(`Loaded ${parsed.length} orders from ${file.name}`);
+          } catch (err) {
+            showToast(`Upload error: ${err.message}`);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      // CSV Export
+      document.getElementById("btnExportCsv").addEventListener("click", exportFilteredCsv);
+
+      // Year Pills
+      document.querySelectorAll("#yearPills button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.year = btn.dataset.year;
+          state.ymFilter = null;
+          applyFilters();
+        });
+      });
+
+      // Status Multi-Pills (Delegated)
+      document.getElementById("statusPills").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-status]");
+        if (!btn) return;
+        const st = btn.dataset.status;
+        if (st === "All") state.statuses.clear();
+        else if (state.statuses.has(st)) state.statuses.delete(st);
+        else state.statuses.add(st);
+        applyFilters();
+      });
+
+      // Country & Rep Selects
+      document.getElementById("countrySelect").addEventListener("change", (e) => {
+        state.country = e.target.value;
+        applyFilters();
+      });
+      document.getElementById("repSelect").addEventListener("change", (e) => {
+        state.rep = e.target.value;
+        applyFilters();
+      });
+
+      // Whale Stress-Test Switch
+      const toggleWhale = () => { state.excludeWhales = !state.excludeWhales; applyFilters(); };
+      document.getElementById("whaleSwitch").addEventListener("click", toggleWhale);
+      document.getElementById("whaleLabel").addEventListener("click", toggleWhale);
+
+      // Reset Buttons
+      document.getElementById("btnResetFilters").addEventListener("click", resetAllFilters);
+      document.getElementById("btnEmptyReset").addEventListener("click", resetAllFilters);
+
+      // Navigation Tabs
+      document.querySelectorAll("nav button[data-tab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeTab = btn.dataset.tab;
+          document.querySelectorAll("nav button[data-tab]").forEach(b => b.classList.toggle("active", b === btn));
+          renderAll();
+        });
+      });
+
+      // Granularity Pills
+      document.querySelectorAll("#granularityPills button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.granularity = btn.dataset.gran;
+          document.querySelectorAll("#granularityPills button").forEach(b => b.classList.toggle("active", b === btn));
+          renderTrajectoryChart();
+        });
+      });
+
+      // Heatmap Metric Pills
+      document.querySelectorAll("#heatmapMetricPills button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.heatmapMetric = btn.dataset.metric;
+          document.querySelectorAll("#heatmapMetricPills button").forEach(b => b.classList.toggle("active", b === btn));
+          renderHeatmap();
+        });
+      });
+
+      // Ledger Search, Sort & Pagination
+      document.getElementById("ledgerSearch").addEventListener("input", (e) => {
+        state.ledgerSearch = e.target.value;
+        state.ledgerPage = 1;
+        renderLedgerTable();
+      });
+      document.getElementById("pageSizeSelect").addEventListener("change", (e) => {
+        state.ledgerPageSize = Number(e.target.value);
+        state.ledgerPage = 1;
+        renderLedgerTable();
+      });
+      document.getElementById("btnPrevPage").addEventListener("click", () => {
+        if (state.ledgerPage > 1) { state.ledgerPage--; renderLedgerTable(); }
+      });
+      document.getElementById("btnNextPage").addEventListener("click", () => {
+        state.ledgerPage++; renderLedgerTable();
+      });
+      document.querySelectorAll("#ledgerHeaderRow th[data-sort]").forEach(th => {
+        th.addEventListener("click", () => {
+          const col = th.dataset.sort;
+          if (state.ledgerSortCol === col) state.ledgerSortDir = state.ledgerSortDir === "asc" ? "desc" : "asc";
+          else { state.ledgerSortCol = col; state.ledgerSortDir = "desc"; }
+          renderLedgerTable();
+        });
+      });
+    }
+
+    /********************************************************************
+     * 12. INITIALIZE APPLICATION
+     ********************************************************************/
+    window.addEventListener("DOMContentLoaded", () => {
+      ALL_ORDERS = decodeEmbeddedData();
+      populateFilterControls();
+      bindEvents();
+      applyFilters();
+    });
+  </script>
+</body>
+</html>
